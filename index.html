@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pago Pra Ver</title>
+<meta name="claude:search" content="Pago Pra Ver é um app de alertas de shows internacionais no Brasil, com agenda filtrável por cidade, gênero e tipo de local, contagem regressiva para pré-vendas, boatos com termômetro, votação Quero que venha e perfil com artistas seguidos e planos. Interface de aplicativo com barra de abas, cabeçalho amarelo de ingresso e fichas deslizantes de detalhes.">
+<meta name="theme-color" content="#ffd60a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pago Pra Ver">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f3f0,#0e0e10);--card:light-dark(#ffffff,#19191d);--card2:light-dark(#ececE7,#232328);
+--ink:light-dark(#121212,#f4f4f1);--mut:light-dark(#5d5d63,#a5a5ad);--line:light-dark(#e2e2dc,#2c2c33);
+--y:#ffd60a;--yk:#121212;--pink:#ff2e7e;--green:light-dark(#008f45,#3ddc84);--blue:light-dark(#1f5fff,#7aa2ff);
+--notch:var(--bg);--r:18px;--nav:68px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Archivo",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.disp{font-stretch:118%;font-weight:900;letter-spacing:-.01em;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="-8 -14 236 138"><g transform="rotate(-9 110 55)"><rect x="4" y="10" width="212" height="90" rx="16" fill="#ffd60a"/><circle cx="168" cy="10" r="9" fill="var(--notch)"/><circle cx="168" cy="100" r="9" fill="var(--notch)"/><line x1="168" y1="24" x2="168" y2="86" stroke="#141414" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round"/><path d="M28 55 Q76 18 124 55 Q76 92 28 55 Z" fill="#fff" stroke="#141414" stroke-width="5" stroke-linejoin="round"/><circle cx="76" cy="55" r="19" fill="#00a651"/><circle cx="76" cy="55" r="9.5" fill="#141414"/><circle cx="82" cy="48" r="3.4" fill="#fff"/><g stroke="#141414" stroke-width="5" stroke-linecap="round"><line x1="186" y1="38" x2="186" y2="72"/><line x1="196" y1="38" x2="196" y2="72"/><line x1="206" y1="38" x2="206" y2="72"/></g></g></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></g></symbol>
+<symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-9-2 2-2 4-2 5-1-1-3-3-3-6-3 2-5 6-5 10a7 7 0 0 0 7 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-vote" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V21H3V11zM7 11l4-8a2.5 2.5 0 0 1 3 2.6L13.5 9H19a2 2 0 0 1 2 2.3l-1.2 7.4A2.7 2.7 0 0 1 17 21H7"/></g></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.3-6.5 8-6.5s7 2 8 6.5" stroke-linecap="round"/></g></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></g></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></g></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></g></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" fill="var(--f,none)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<style>
+/* Shell */
+.app{min-height:100dvh;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:20;background:var(--y);color:var(--yk);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+.top .brand{display:flex;align-items:center;gap:8px;text-decoration:none;margin-right:auto}
+.top .brand svg{width:56px;height:34px;padding:2px 4px;border-radius:9px;background:var(--yk);--notch:var(--yk)}
+.top .brand b{font-stretch:118%;font-weight:900;font-size:1.05rem;letter-spacing:-.01em}
+.pillbtn{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.09);border-radius:999px;padding:8px 12px;font-weight:700;font-size:.9rem;min-height:40px}
+.pillbtn svg{width:18px;height:18px}
+.iconbtn{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.09)}
+.iconbtn svg{width:22px;height:22px}
+.dot{position:absolute;top:4px;right:3px;min-width:18px;height:18px;border-radius:9px;background:var(--pink);color:#fff;font-size:.7rem;font-weight:800;display:grid;place-items:center;padding:0 4px;border:2px solid var(--y)}
+.dot:empty{display:none}
+main{max-width:760px;margin:0 auto;padding:0 16px}
+.view{display:none;padding:18px 0 28px;animation:fade .25s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:.72rem;font-weight:700;color:var(--mut)}
+.tabs svg{width:24px;height:24px}
+.tabs button[aria-current=page]{color:var(--ink)}
+.tabs button[aria-current=page] svg{color:var(--yk);background:var(--y);border-radius:12px;width:48px;padding:3px 12px}
+@media (min-width:900px){
+  .app{padding-bottom:0;padding-left:96px}
+  .tabs{top:0;right:auto;width:96px;grid-template-columns:1fr;grid-auto-rows:84px;align-content:start;padding-top:86px;border-top:0;border-right:1px solid var(--line)}
+  .tabs button{height:auto}
+  main{max-width:1040px;padding:0 28px}
+}
+/* Common */
+.sec{margin-top:26px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sec-h h2{font-size:1.3rem}
+.link{font-weight:800;font-size:.88rem;color:var(--blue);display:inline-flex;align-items:center;gap:2px;min-height:36px}
+.link svg{width:16px;height:16px}
+.hello{font-size:clamp(1.9rem,6vw,2.6rem)}
+.sub{color:var(--mut);margin:6px 0 0}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;margin:0 -16px;padding-inline:16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.9rem;min-height:40px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 9px;font-size:.74rem;font-weight:800;white-space:nowrap}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.t-venda{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
+.t-breve{color:#fff;background:var(--pink)}.t-breve::before{background:#fff}
+.t-esg{color:var(--mut);background:var(--card2)}
+.t-sem,.t-desc{color:var(--mut);background:var(--card2)}
+.empty{color:var(--mut);text-align:center;padding:36px 12px;border:1.5px dashed var(--line);border-radius:var(--r)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:12px 18px;font-weight:800;min-height:48px;text-decoration:none;text-align:center}
+.btn-y{background:var(--y);color:var(--yk)}
+.btn-k{background:var(--ink);color:var(--bg)}
+.btn-o{border:1.5px solid var(--line);background:var(--card)}
+.btn svg{width:20px;height:20px}
+</style>
+
+<div class="app">
+<header class="top">
+  <a class="brand" href="#inicio" aria-label="Pago Pra Ver, início"><svg aria-hidden="true"><use href="#logo"/></svg><b>Pago Pra Ver</b></a>
+  <button class="pillbtn" id="city-btn" type="button" aria-label="Escolher cidade"><svg><use href="#i-pin"/></svg><span id="city-lbl">Todas</span></button>
+  <button class="iconbtn" id="bell-btn" type="button" aria-label="Alertas"><svg><use href="#i-bell"/></svg><span class="dot" id="bell-dot"></span></button>
+</header>
+
+<main>
+<style>
+/* Início */
+.sale-rail{display:grid;grid-auto-flow:column;grid-auto-columns:min(86%,420px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.sale-rail::-webkit-scrollbar{display:none}
+.ticket{scroll-snap-align:start;position:relative;background:var(--ink);color:var(--bg);border-radius:var(--r);padding:18px;display:grid;gap:10px;text-align:left;width:100%}
+.ticket::before,.ticket::after{content:"";position:absolute;right:82px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
+.ticket::before{top:-10px}.ticket::after{bottom:-10px}
+.ticket .k{font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--y)}
+.ticket h3{font-size:1.5rem;padding-right:96px}
+.ticket .w{font-size:.9rem;opacity:.75;padding-right:96px}
+.cd{display:flex;gap:6px}
+.cd span{background:color-mix(in srgb,var(--bg) 12%,transparent);border-radius:10px;padding:6px 8px;text-align:center;min-width:52px}
+.cd b{display:block;font-size:1.35rem;font-stretch:118%;font-weight:900;color:var(--y);font-variant-numeric:tabular-nums}
+.cd i{font-style:normal;font-size:.66rem;font-weight:700;opacity:.7;text-transform:uppercase}
+.ticket .stub{position:absolute;right:0;top:0;bottom:0;width:92px;border-left:2px dashed color-mix(in srgb,var(--bg) 30%,transparent);display:grid;place-items:center;text-align:center;font-size:.72rem;font-weight:800;padding:8px}
+.ticket .stub b{display:block;font-size:1.6rem;font-stretch:118%;font-weight:900;color:var(--y);line-height:1}
+.hrow{display:grid;grid-auto-flow:column;grid-auto-columns:158px;gap:12px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hrow::-webkit-scrollbar{display:none}
+.mini{scroll-snap-align:start;text-align:left;display:grid;gap:8px}
+.mini .art{aspect-ratio:1;border-radius:16px;overflow:hidden;display:block}
+.mini .art svg{display:block;width:100%;height:100%}
+.mini b{font-weight:800;font-size:.95rem;line-height:1.2}
+.mini small{color:var(--mut);font-size:.8rem;margin-top:-6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border-radius:16px;padding:14px;text-align:left}
+.stat b{display:block;font-size:1.7rem;font-stretch:118%;font-weight:900}
+.stat span{color:var(--mut);font-size:.82rem;font-weight:600}
+.hot{display:grid;gap:10px}
+.hotc{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px 14px;text-align:left;width:100%}
+.therm{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.therm svg{width:24px;height:24px}
+.th-quente{background:color-mix(in srgb,var(--pink) 16%,transparent);color:var(--pink)}
+.th-morno{background:color-mix(in srgb,#ff9f1a 18%,transparent);color:#d97706}
+.th-frio{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue)}
+.hotc .tx{flex:1}
+.hotc b{display:block;font-weight:800}
+.hotc small{color:var(--mut)}
+.hotc>svg{width:18px;height:18px;color:var(--mut)}
+.promo{margin-top:26px;background:var(--y);color:var(--yk);border-radius:var(--r);padding:20px;display:grid;gap:10px}
+.promo h3{font-size:1.35rem}
+.promo p{margin:0;font-weight:500}
+.promo .btn{justify-self:start}
+</style>
+<section class="view" id="v-inicio" aria-label="Início">
+  <h1 class="hello">Quem vem pro Brasil</h1>
+  <p class="sub" id="hello-sub">Shows internacionais, pré-vendas e boatos num lugar só.</p>
+  <div class="sec">
+    <div class="sec-h"><h2>Vendas abrindo</h2></div>
+    <div class="sale-rail" id="sale-rail"></div>
+  </div>
+  <div class="sec">
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="sec">
+    <div class="sec-h"><h2 id="near-h">Próximos shows</h2><a class="link" href="#agenda">Agenda <svg><use href="#i-chev"/></svg></a></div>
+    <div class="hrow" id="near-row"></div>
+  </div>
+  <div class="sec">
+    <div class="sec-h"><h2>Boatos quentes</h2><a class="link" href="#boatos">Todos <svg><use href="#i-chev"/></svg></a></div>
+    <div class="hot" id="hot-list"></div>
+  </div>
+  <div class="promo">
+    <h3>Pré-venda sem susto</h3>
+    <p>Com o plano Fã, você recebe o aviso no minuto do anúncio e um lembrete 1 hora antes de abrir a fila, com o cartão que dá acesso.</p>
+    <button class="btn btn-k" type="button" data-open="plans">Ver planos</button>
+  </div>
+</section>
+
+<style>
+/* Agenda */
+.search{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:10;background:var(--bg);padding:8px 0 10px}
+.sbox{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px;min-height:50px}
+.sbox svg{width:20px;height:20px;color:var(--mut);flex:none}
+.sbox input{flex:1;border:0;background:none;font-size:16px;outline:none;min-height:46px}
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:0 16px}
+.filters::-webkit-scrollbar{display:none}
+.filters select{flex:none;appearance:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 30px 8px 14px;font-weight:700;font-size:.88rem;min-height:40px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+.filters select.set{background-color:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{color:var(--mut);font-size:.85rem;font-weight:600;margin:4px 0 0}
+.month{font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:22px 0 8px}
+.rows{display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:10px 12px 10px 10px;text-align:left;width:100%}
+.date{flex:none;width:52px;height:56px;border-radius:12px;background:var(--card2);display:grid;place-content:center;text-align:center;line-height:1}
+.date b{font-size:1.35rem;font-stretch:118%;font-weight:900}
+.date small{font-size:.68rem;font-weight:800;text-transform:uppercase;color:var(--mut);margin-top:3px}
+.row .tx{flex:1;display:grid;gap:3px}
+.row .tx b{font-weight:800;line-height:1.2}
+.row .tx small{color:var(--mut);font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .side{display:grid;justify-items:end;gap:6px}
+.star{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;color:var(--mut)}
+.star svg{width:20px;height:20px}
+.star[aria-pressed=true]{color:#e0a800;--f:#ffd60a}
+.more{margin:16px auto 0;display:flex}
+</style>
+<section class="view" id="v-agenda" aria-label="Agenda">
+  <h1 class="hello">Agenda</h1>
+  <div class="search">
+    <label class="sbox"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Buscar artista, festival ou local" aria-label="Buscar shows" autocomplete="off"></label>
+    <div class="filters">
+      <select id="f-city" aria-label="Cidade"></select>
+      <select id="f-genre" aria-label="Gênero"></select>
+      <select id="f-type" aria-label="Tipo de local">
+        <option value="">Tipo de local</option><option value="estadio">Estádio</option><option value="arena">Arena</option><option value="casa_de_show">Casa de show</option><option value="festival">Festival</option>
+      </select>
+      <select id="f-sale" aria-label="Situação da venda">
+        <option value="">Venda</option><option value="a_venda">À venda</option><option value="em_breve">Abrindo em breve</option><option value="esgotado">Esgotado</option>
+      </select>
+      <select id="f-mine" aria-label="Mostrar">
+        <option value="">Todos os shows</option><option value="seg">Artistas que sigo</option><option value="sav">Salvos</option>
+      </select>
+    </div>
+    <p class="count" id="count" role="status"></p>
+  </div>
+  <div id="agenda-list"></div>
+</section>
+
+<style>
+/* Boatos */
+.rcard{background:var(--card);border-radius:var(--r);padding:16px;display:grid;gap:10px}
+.rcard .hd{display:flex;align-items:center;gap:12px}
+.rcard h3{font-size:1.25rem;flex:1}
+.rcard .where{color:var(--mut);font-size:.88rem;font-weight:600;margin:0}
+.rcard p{margin:0}
+.meter{height:8px;border-radius:9px;background:var(--card2);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:9px}
+.m-quente i{width:85%;background:var(--pink)}.m-morno i{width:52%;background:#f59e0b}.m-frio i{width:20%;background:var(--blue)}
+.rcard .ft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rcard .src{color:var(--mut);font-size:.8rem}
+.watch{border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:800;font-size:.85rem;min-height:40px}
+.watch[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rlist{display:grid;gap:12px;margin-top:14px}
+@media (min-width:700px){.rlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="view" id="v-boatos" aria-label="Boatos">
+  <h1 class="hello">Boatos</h1>
+  <p class="sub">Só acredito quando anunciar. Cada boato tem fonte e termômetro; quando confirma, vai para a agenda.</p>
+  <div class="chips" style="margin-top:16px" role="group" aria-label="Temperatura">
+    <button class="chip" data-t="" aria-pressed="true">Todos</button>
+    <button class="chip" data-t="quente" aria-pressed="false">Quentes</button>
+    <button class="chip" data-t="morno" aria-pressed="false">Mornos</button>
+    <button class="chip" data-t="frio" aria-pressed="false">Frios</button>
+  </div>
+  <div class="rlist" id="rumor-list"></div>
+</section>
+
+<style>
+/* Votar */
+.vlist{display:grid;gap:8px;margin-top:16px}
+.vrow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px}
+.vrow .n{font-stretch:118%;font-weight:900;font-size:1.1rem;color:var(--mut)}
+.vrow b{font-weight:800}
+.vrow .bar{grid-column:2/3;height:6px;border-radius:6px;background:var(--card2);overflow:hidden}
+.vrow .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--y));border-radius:6px;transition:width .4s}
+.vrow small{grid-column:2/3;color:var(--mut);font-size:.8rem}
+.vbtn{grid-row:1/4;grid-column:3;border-radius:999px;padding:9px 16px;font-weight:800;min-height:42px;background:var(--card2)}
+.vbtn[aria-pressed=true]{background:var(--pink);color:#fff}
+.ask{margin-top:16px;background:var(--ink);color:var(--bg);border-radius:var(--r);padding:18px;display:grid;gap:10px}
+.ask h3{font-size:1.2rem}
+.ask .f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:8px}
+.ask input,.ask select{border:0;border-radius:12px;padding:12px;font-size:16px;background:var(--bg);color:var(--ink);min-height:48px;width:100%}
+.ask .btn{width:100%}
+.ask .msg{min-height:1.3em;font-size:.88rem;color:var(--y);margin:0}
+.note{color:var(--mut);font-size:.8rem;margin-top:12px}
+</style>
+<section class="view" id="v-votar" aria-label="Votar">
+  <h1 class="hello">Quero que venha</h1>
+  <p class="sub">Vote em quem você quer ver no Brasil. O ranking mostra às produtoras onde está o público.</p>
+  <form class="ask" id="ask" novalidate>
+    <h3>Pedir um artista</h3>
+    <div class="f">
+      <input id="ask-name" maxlength="40" placeholder="Ex.: Arctic Monkeys" aria-label="Artista" autocomplete="off">
+      <select id="ask-city" aria-label="Cidade"></select>
+    </div>
+    <button class="btn btn-y" type="submit">Pedir esse show</button>
+    <p class="msg" id="ask-msg" role="status"></p>
+  </form>
+  <div class="vlist" id="vote-list"></div>
+  <p class="note">Votos de exemplo para mostrar o ranking. Os seus ficam salvos neste aparelho.</p>
+</section>
+
+<style>
+/* Perfil */
+.plan-card{background:var(--ink);color:var(--bg);border-radius:var(--r);padding:18px;display:flex;align-items:center;gap:14px;margin-top:16px}
+.plan-card .tx{flex:1}
+.plan-card small{opacity:.7;font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+.plan-card b{display:block;font-size:1.5rem;font-stretch:118%;font-weight:900;color:var(--y)}
+.box{background:var(--card);border-radius:var(--r);padding:16px;margin-top:12px}
+.box h2{font-size:1.1rem;margin-bottom:10px}
+.wrapchips{display:flex;flex-wrap:wrap;gap:8px}
+.fchip{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border-radius:999px;padding:6px 8px 6px 14px;font-weight:700;font-size:.9rem;min-height:38px}
+.fchip button{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--mut)}
+.fchip button svg{width:14px;height:14px}
+.addf{display:flex;gap:8px;margin-top:12px}
+.addf input{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--bg);min-height:46px}
+.sw{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.sw:first-of-type{border-top:0}
+.sw .tx{flex:1}
+.sw b{display:block;font-weight:700}
+.sw small{color:var(--mut);font-size:.82rem}
+.tg{flex:none;width:52px;height:30px;border-radius:15px;background:var(--card2);position:relative;transition:background .2s}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.tg[aria-checked=true]{background:var(--green)}
+.tg[aria-checked=true]::after{transform:translateX(22px)}
+.lock{font-size:.7rem;font-weight:800;background:var(--y);color:var(--yk);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.theme-row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<section class="view" id="v-perfil" aria-label="Perfil">
+  <h1 class="hello">Seu radar</h1>
+  <p class="sub">O que você segue decide o que chega no seu celular.</p>
+  <div class="plan-card"><div class="tx"><small>Seu plano</small><b id="plan-name">Grátis</b><span id="plan-sub" style="font-size:.88rem;opacity:.8"></span></div><button class="btn btn-y" type="button" data-open="plans">Mudar</button></div>
+  <div class="box">
+    <h2>Artistas que você segue</h2>
+    <div class="wrapchips" id="fol-list"></div>
+    <form class="addf" id="fol-form" novalidate><input id="fol-in" list="artists-dl" placeholder="Seguir artista" aria-label="Seguir artista" autocomplete="off"><button class="btn btn-k" type="submit">Seguir</button></form>
+    <datalist id="artists-dl"></datalist>
+    <p class="note" id="fol-note" role="status"></p>
+  </div>
+  <div class="box">
+    <h2>Avisos</h2>
+    <div id="prefs"></div>
+  </div>
+  <div class="box">
+    <h2>Aparência</h2>
+    <div class="theme-row" role="group" aria-label="Tema">
+      <button class="chip" data-theme-set="" aria-pressed="true">Automático</button>
+      <button class="chip" data-theme-set="light" aria-pressed="false">Claro</button>
+      <button class="chip" data-theme-set="dark" aria-pressed="false">Escuro</button>
+    </div>
+  </div>
+  <p class="note">Agenda e boatos de 13 de dezembro de 2026. O Pago Pra Ver não vende ingressos: indica a bilheteria oficial de cada show.</p>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Seções">
+  <button data-go="inicio"><svg aria-hidden="true"><use href="#i-home"/></svg>Início</button>
+  <button data-go="agenda"><svg aria-hidden="true"><use href="#i-cal"/></svg>Agenda</button>
+  <button data-go="boatos"><svg aria-hidden="true"><use href="#i-fire"/></svg>Boatos</button>
+  <button data-go="votar"><svg aria-hidden="true"><use href="#i-vote"/></svg>Votar</button>
+  <button data-go="perfil"><svg aria-hidden="true"><use href="#i-user"/></svg>Perfil</button>
+</nav>
+</div>
+
+<style>
+/* Sheets */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:92dvh;overflow-y:auto;background:var(--bg);border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding-bottom:calc(20px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.sheet.on{transform:none}
+@media (min-width:700px){.sheet{left:50%;right:auto;bottom:auto;top:50%;width:560px;max-height:88dvh;border-radius:24px;transform:translate(-50%,-46%) scale(.97);opacity:0;pointer-events:none;transition:all .22s}.sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:10px auto 0}
+.sh-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px}
+.sh-head h2{font-size:1.35rem}
+.close{width:40px;height:40px;border-radius:50%;background:var(--card2);display:grid;place-items:center}
+.close svg{width:18px;height:18px}
+.sh-body{padding:8px 16px 0}
+.poster{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden}
+.poster svg{display:block;width:100%;height:100%}
+.poster .close{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.45);color:#fff}
+.dt-h{margin:14px 0 4px;font-size:1.7rem}
+.dt-e{color:var(--mut);font-weight:600;margin:0}
+.facts{display:grid;gap:0;background:var(--card);border-radius:16px;margin-top:14px}
+.fact{display:flex;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.fact:first-child{border-top:0}
+.fact span{color:var(--mut);font-size:.85rem;width:84px;flex:none;font-weight:600}
+.fact b{font-weight:700}
+.dt-note{margin:14px 0 0;color:var(--mut)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.acts .wide{grid-column:1/-1}
+.other{margin-top:20px}
+.other h3{font-size:1rem;margin-bottom:8px}
+.copied{min-height:1.2em;color:var(--green);font-weight:700;font-size:.88rem;margin:10px 0 0;text-align:center}
+.al{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--card);margin-bottom:8px;text-align:left;width:100%}
+.al.new{box-shadow:inset 4px 0 0 var(--pink)}
+.al .ic{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--card2)}
+.al .ic svg{width:20px;height:20px}
+.al b{display:block;font-weight:800}
+.al small{color:var(--mut);font-size:.84rem}
+.citygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.citygrid .chip{width:100%;border-radius:14px;min-height:48px}
+/* Plans */
+.bill{display:grid;grid-template-columns:1fr 1fr;background:var(--card2);border-radius:999px;padding:4px;margin:4px 0 6px}
+.bill button{border-radius:999px;padding:10px;font-weight:800;min-height:44px}
+.bill button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.save{color:var(--green);font-weight:800;font-size:.85rem;text-align:center;margin:0 0 10px}
+.pl{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px;margin-top:10px}
+.pl[aria-pressed=true]{border-color:var(--ink)}
+.pl .top2{display:flex;align-items:baseline;gap:8px}
+.pl h3{font-size:1.35rem;flex:1}
+.pl .pr{font-stretch:118%;font-weight:900;font-size:1.35rem}
+.pl .pr small{font-size:.8rem;font-weight:600;color:var(--mut)}
+.pl .per{color:var(--mut);font-size:.82rem;font-weight:600;margin:2px 0 8px}
+.pl ul{margin:0;padding-left:18px;color:var(--mut);font-size:.9rem}
+.pl .badge{background:var(--y);color:var(--yk);font-size:.7rem;font-weight:800;border-radius:6px;padding:3px 7px;vertical-align:3px}
+.fine{color:var(--mut);font-size:.8rem;margin:12px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + 16px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:80;background:var(--ink);color:var(--bg);font-weight:700;border-radius:999px;padding:12px 18px;opacity:0;pointer-events:none;transition:all .25s;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (min-width:900px){.toast{bottom:24px}}
+</style>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const DATA = [{"id":1,"a":"Anyma","e":"ANYMA presents ÆDEN","g":"Eletrônica","st":"confirmado","d":"2026-12-23","dl":"","c":"São Paulo","uf":"SP","v":"Nubank Parque","vt":"estadio","p":"","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Espetáculo audiovisual com realização da 30e e apresentação do Itaú Live.","src":"www.eventim.com.br"},{"id":2,"a":"Shakira","e":"Las Mujeres Ya No Lloran World Tour","g":"Latino","st":"confirmado","d":"2026-12-31","dl":"","c":"Balneário Camboriú","uf":"SC","v":"orla de Balneário Camboriú","vt":"outro","p":"","s":"a_venda","ns":"","nl":"","tp":"Fever","n":"Show da virada de ano, antes das datas brasileiras da turnê Las Mujeres Ya No Lloran.","src":"consequence.net"},{"id":3,"a":"Shakira","e":"Las Mujeres Ya No Lloran","g":"Latino","st":"confirmado","d":"2027-01-03","dl":"","c":"Cariacica","uf":"ES","v":"Estádio Kleber Andrade","vt":"estadio","p":"R$ 300–2.500","s":"a_venda","ns":"","nl":"","tp":"Fever","n":"Data da turnê Las Mujeres Ya No Lloran.","src":"consequence.net"},{"id":4,"a":"Shakira","e":"Las Mujeres Ya No Lloran","g":"Latino","st":"confirmado","d":"2027-01-06","dl":"","c":"Salvador","uf":"BA","v":"Arena Fonte Nova","vt":"estadio","p":"","s":"a_venda","ns":"","nl":"","tp":"Fever","n":"Data da turnê Las Mujeres Ya No Lloran.","src":"consequence.net"},{"id":5,"a":"Shakira","e":"Las Mujeres Ya No Lloran","g":"Latino","st":"confirmado","d":"2027-01-09","dl":"","c":"Fortaleza","uf":"CE","v":"Arena Castelão","vt":"estadio","p":"","s":"a_venda","ns":"","nl":"","tp":"Fever","n":"Data da turnê Las Mujeres Ya No Lloran.","src":"consequence.net"},{"id":6,"a":"System of a Down","e":"One Night Only","g":"Metal","st":"confirmado","d":"2027-01-15","dl":"","c":"Rio de Janeiro","uf":"RJ","v":"Maracanã","vt":"estadio","p":"R$ 272,50–2.790","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Único show desta passagem pelo país, com Faith No More como coatração e produção da 30e.","src":"events.lat"},{"id":7,"a":"Faith No More","e":"","g":"Metal","st":"confirmado","d":"2027-01-15","dl":"","c":"Rio de Janeiro","uf":"RJ","v":"Maracanã","vt":"estadio","p":"","s":"desconhecido","ns":"","nl":"","tp":"","n":"Show conjunto com o System of a Down, segundo a agenda de confirmados.","src":"events.lat"},{"id":8,"a":"Ms. Lauryn Hill e Wyclef Jean","e":"30 anos de The Score","g":"R&B/Soul","st":"confirmado","d":"2027-01-16","dl":"","c":"São Paulo","uf":"SP","v":"Nubank Parque","vt":"estadio","p":"R$ 200–980","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Celebração dos 30 anos de The Score, com abertura de Damian Marley, Chance the Rapper e Criolo e convidados YG Marley e Zion Marley.","src":"FOYER — agenda de shows internacionais 2027"},{"id":9,"a":"Rush","e":"Fifty Something Tour","g":"Rock","st":"confirmado","d":"2027-01-22","dl":"","c":"Curitiba","uf":"PR","v":"Arena da Baixada","vt":"estadio","p":"R$ 222,50–14.005","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Data da Fifty Something Tour, com produção da 30e.","src":"FOYER — agenda de shows internacionais 2027"},{"id":10,"a":"Rush","e":"Fifty Something Tour","g":"Rock","st":"confirmado","d":"2027-01-24","dl":"","c":"São Paulo","uf":"SP","v":"Nubank Parque","vt":"estadio","p":"R$ 222,50–14.005","s":"esgotado","ns":"","nl":"","tp":"Eventim","n":"Primeira noite da Fifty Something Tour na cidade, esgotada antes da abertura da segunda data.","src":"FOYER — agenda de shows internacionais 2027"},{"id":11,"a":"Rush","e":"Fifty Something Tour","g":"Rock","st":"confirmado","d":"2027-01-26","dl":"","c":"São Paulo","uf":"SP","v":"Nubank Parque","vt":"estadio","p":"R$ 222,50–14.005","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Segunda noite da Fifty Something Tour na cidade, aberta depois do esgotamento da primeira.","src":"FOYER — agenda de shows internacionais 2027"},{"id":12,"a":"Rush","e":"Fifty Something Tour","g":"Rock","st":"confirmado","d":"2027-01-30","dl":"","c":"Rio de Janeiro","uf":"RJ","v":"Estádio Nilton Santos","vt":"estadio","p":"R$ 222,50–14.005","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Data da Fifty Something Tour, com produção da 30e.","src":"FOYER — agenda de shows internacionais 2027"},{"id":13,"a":"Alesso","e":"Megashow gratuito da Avenida Paulista","g":"Eletrônica","st":"boato","d":"2027-01-30","dl":"30 de janeiro de 2027 (previsto)","c":"São Paulo","uf":"SP","v":"Avenida Paulista","vt":"outro","p":"Gratuito (previsto)","s":"sem_venda","ns":"","nl":"","tp":"","n":"A data e o formato (trio elétrico, foco em música eletrônica, abertura do pré-Carnaval) estão definidos pela Prefeitura. Alesso é o nome mais cotado e a agenda dele tem 30/01 com local marcado como “???”, mas a atração ainda não foi anunciada oficialmente.","src":"cadernopop.com.br","t":"quente"},{"id":14,"a":"David Guetta","e":"Megashow gratuito da Avenida Paulista","g":"Eletrônica","st":"boato","d":"2027-01-30","dl":"30 de janeiro de 2027 (previsto)","c":"São Paulo","uf":"SP","v":"Avenida Paulista","vt":"outro","p":"Gratuito (previsto)","s":"sem_venda","ns":"","nl":"","tp":"","n":"Apuração do NC News aponta Guetta entre as atrações do megashow da Paulista, mas a Prefeitura ainda não anunciou oficialmente. O show confirmado dele em São Paulo em março de 2027 é outro evento.","src":"NC News","t":"morno"},{"id":15,"a":"Bob Sinclar","e":"Megashow gratuito da Avenida Paulista","g":"Eletrônica","st":"boato","d":"2027-01-30","dl":"30 de janeiro de 2027 (previsto)","c":"São Paulo","uf":"SP","v":"Avenida Paulista","vt":"outro","p":"Gratuito (previsto)","s":"sem_venda","ns":"","nl":"","tp":"","n":"Apuração do NC News aponta Bob Sinclar entre as atrações do megashow da Paulista (com uma possível quarta atração ainda sem nome), mas a Prefeitura ainda não anunciou oficialmente.","src":"NC News","t":"morno"},{"id":16,"a":"Pitbull","e":"","g":"Hip hop","st":"confirmado","d":"2027-01-31","dl":"","c":"São Paulo","uf":"SP","v":"Nubank Parque","vt":"estadio","p":"R$ 225–890","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Única data brasileira anunciada, com Pedro Sampaio como convidado e sem a taxa de administração de 5% da arena.","src":"FOYER — agenda de shows internacionais 2027"},{"id":17,"a":"Rush","e":"Fifty Something Tour","g":"Rock","st":"confirmado","d":"2027-02-01","dl":"","c":"Belo Horizonte","uf":"MG","v":"Mineirão","vt":"estadio","p":"R$ 222,50–14.005","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Data da Fifty Something Tour, com produção da 30e.","src":"events.lat"},{"id":18,"a":"Rush","e":"Fifty Something Tour","g":"Rock","st":"confirmado","d":"2027-02-04","dl":"","c":"Brasília","uf":"DF","v":"Arena BRB Mané Garrincha","vt":"estadio","p":"R$ 222,50–14.005","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Data da Fifty Something Tour, com produção da 30e.","src":"FOYER — agenda de shows internacionais 2027"},{"id":19,"a":"Karol G","e":"Viajando Por El Mundo Tropitour","g":"Latino","st":"confirmado","d":"2027-02-12","dl":"","c":"São Paulo","uf":"SP","v":"Mercado Livre Arena Pacaembu","vt":"estadio","p":"R$ 285–4.243","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Única data brasileira da Viajando Por El Mundo Tropitour.","src":"FOYER — agenda de shows internacionais 2027"},{"id":20,"a":"Jack Johnson","e":"Surfilmusic","g":"Folk","st":"confirmado","d":"2027-02-16","dl":"","c":"Rio de Janeiro","uf":"RJ","v":"Qualistage","vt":"casa_de_show","p":"até R$ 690,60","s":"a_venda","ns":"","nl":"","tp":"Livepass","n":"Data da turnê Surfilmusic, com Donavon Frankenreiter e G. Love na abertura.","src":"FOYER — agenda de shows internacionais 2027"},{"id":21,"a":"Jack Johnson","e":"Surfilmusic","g":"Folk","st":"confirmado","d":"2027-02-18","dl":"","c":"Florianópolis","uf":"SC","v":"Stage Music Park","vt":"casa_de_show","p":"até R$ 690,60","s":"a_venda","ns":"","nl":"","tp":"Livepass","n":"Data da turnê Surfilmusic, com Donavon Frankenreiter e G. Love na abertura.","src":"FOYER — agenda de shows internacionais 2027"},{"id":22,"a":"Foo Fighters","e":"Take Cover Tour","g":"Rock","st":"confirmado","d":"2027-02-18","dl":"","c":"Belo Horizonte","uf":"MG","v":"Arena MRV","vt":"estadio","p":"R$ 280–1.180","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Data brasileira da Take Cover Tour.","src":"FOYER — agenda de shows internacionais 2027"},{"id":23,"a":"Jack Johnson","e":"Surfilmusic","g":"Folk","st":"confirmado","d":"2027-02-20","dl":"","c":"São Paulo","uf":"SP","v":"Nubank Parque","vt":"estadio","p":"R$ 127,50–825","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Data da turnê Surfilmusic, com abertura de Ben Harper & The Innocent Criminals.","src":"FOYER — agenda de shows internacionais 2027"},{"id":24,"a":"Foo Fighters","e":"Take Cover Tour","g":"Rock","st":"confirmado","d":"2027-02-20","dl":"","c":"São Paulo","uf":"SP","v":"MorumBIS","vt":"estadio","p":"R$ 295–1.250","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Data brasileira da Take Cover Tour.","src":"FOYER — agenda de shows internacionais 2027"},{"id":25,"a":"Placebo","e":"RE:CREATED","g":"Rock","st":"confirmado","d":"2027-02-20","dl":"","c":"São Paulo","uf":"SP","v":"Suhai Music Hall","vt":"casa_de_show","p":"R$ 310–960","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Turnê RE:CREATED, pelos 30 anos do primeiro disco, com produção da Mercury Concerts.","src":"FOYER — agenda de shows internacionais 2027"},{"id":26,"a":"Placebo","e":"RE:CREATED","g":"Rock","st":"confirmado","d":"2027-02-23","dl":"","c":"Brasília","uf":"DF","v":"Centro de Eventos Ulysses Guimarães","vt":"casa_de_show","p":"","s":"a_venda","ns":"","nl":"","tp":"Bilheteria Digital","n":"Turnê RE:CREATED, pelos 30 anos do primeiro disco, com produção da Mercury Concerts.","src":"FOYER — agenda de shows internacionais 2027"},{"id":27,"a":"Placebo","e":"RE:CREATED","g":"Rock","st":"confirmado","d":"2027-02-26","dl":"","c":"Curitiba","uf":"PR","v":"Live Curitiba","vt":"casa_de_show","p":"","s":"a_venda","ns":"","nl":"","tp":"Bilheteria Digital","n":"Turnê RE:CREATED, pelos 30 anos do primeiro disco, com produção da Mercury Concerts.","src":"FOYER — agenda de shows internacionais 2027"},{"id":28,"a":"Laura Pausini","e":"Io Canto World Tour","g":"Pop","st":"confirmado","d":"2027-02-27","dl":"","c":"São Paulo","uf":"SP","v":"Mercado Livre Arena Pacaembu","vt":"estadio","p":"R$ 245–1.890","s":"a_venda","ns":"","nl":"","tp":"Tickets For Fun","n":"Data da Io Canto World Tour, com produção da T4F.","src":"FOYER — agenda de shows internacionais 2027"},{"id":29,"a":"Placebo","e":"RE:CREATED","g":"Rock","st":"confirmado","d":"2027-02-28","dl":"","c":"Porto Alegre","uf":"RS","v":"Auditório Araújo Vianna","vt":"casa_de_show","p":"","s":"a_venda","ns":"","nl":"","tp":"Bilheteria Digital","n":"Turnê RE:CREATED, pelos 30 anos do primeiro disco, com produção da Mercury Concerts.","src":"FOYER — agenda de shows internacionais 2027"},{"id":30,"a":"Laura Pausini","e":"Io Canto World Tour","g":"Pop","st":"confirmado","d":"2027-03-02","dl":"","c":"Porto Alegre","uf":"RS","v":"Auditório Araújo Vianna","vt":"casa_de_show","p":"","s":"desconhecido","ns":"","nl":"","tp":"","n":"Data gaúcha da Io Canto World Tour.","src":"FOYER — agenda de shows internacionais 2027"},{"id":31,"a":"U2","e":"","g":"Rock","st":"confirmado","d":"2027-03-10","dl":"","c":"São Paulo","uf":"SP","v":"MorumBIS","vt":"estadio","p":"R$ 345–3.000","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Turnê The Greatest Show On Earth, do disco Carnaval de Luz, com Beck na abertura; limite de quatro ingressos por CPF por show.","src":"events.lat"},{"id":32,"a":"U2","e":"","g":"Rock","st":"confirmado","d":"2027-03-12","dl":"","c":"São Paulo","uf":"SP","v":"MorumBIS","vt":"estadio","p":"R$ 345–3.000","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Turnê The Greatest Show On Earth, do disco Carnaval de Luz, com Beck na abertura; limite de quatro ingressos por CPF por show.","src":"events.lat"},{"id":33,"a":"U2","e":"","g":"Rock","st":"confirmado","d":"2027-03-14","dl":"","c":"São Paulo","uf":"SP","v":"MorumBIS","vt":"estadio","p":"R$ 345–3.000","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Data extra acrescentada após alta procura; turnê The Greatest Show On Earth, com Beck na abertura e limite de quatro ingressos por CPF.","src":"events.lat"},{"id":34,"a":"U2","e":"","g":"Rock","st":"confirmado","d":"2027-03-16","dl":"","c":"São Paulo","uf":"SP","v":"MorumBIS","vt":"estadio","p":"R$ 345–3.000","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Quarta e última data, acrescentada após alta procura; turnê The Greatest Show On Earth, com Beck na abertura.","src":"events.lat"},{"id":35,"a":"BABYMONSTER","e":"2026-27 BABYMONSTER [CHOOM]","g":"K-pop","st":"confirmado","d":"2027-03-18","dl":"","c":"São Paulo","uf":"SP","v":"Suhai Music Hall","vt":"casa_de_show","p":"R$ 260–920","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Show da turnê mundial CHOOM, com realização da Live Nation Brasil.","src":"zimel.com.br"},{"id":36,"a":"Travis Scott","e":"Lollapalooza Brasil","g":"Hip hop","st":"confirmado","d":"2027-03-19","dl":"","c":"São Paulo","uf":"SP","v":"Autódromo de Interlagos","vt":"festival","p":"R$ 460–2.320","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Uma das atrações principais da sexta-feira da 15ª edição do festival no país.","src":"FOYER — agenda de shows internacionais 2027"},{"id":37,"a":"David Guetta","e":"Lollapalooza Brasil","g":"Eletrônica","st":"confirmado","d":"2027-03-19","dl":"","c":"São Paulo","uf":"SP","v":"Autódromo de Interlagos","vt":"festival","p":"R$ 460–2.320","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Uma das atrações principais da sexta-feira da 15ª edição do festival no país.","src":"FOYER — agenda de shows internacionais 2027"},{"id":38,"a":"Sombr","e":"Lollapalooza Brasil","g":"Indie","st":"confirmado","d":"2027-03-19","dl":"","c":"São Paulo","uf":"SP","v":"Autódromo de Interlagos","vt":"festival","p":"R$ 460–2.320","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Uma das atrações principais da sexta-feira da 15ª edição do festival no país.","src":"FOYER — agenda de shows internacionais 2027"},{"id":39,"a":"The Killers","e":"Lollapalooza Brasil","g":"Rock","st":"confirmado","d":"2027-03-20","dl":"","c":"São Paulo","uf":"SP","v":"Autódromo de Interlagos","vt":"festival","p":"R$ 460–2.320","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Atração do sábado da 15ª edição do festival no país.","src":"FOYER — agenda de shows internacionais 2027"},{"id":40,"a":"Queens of the Stone Age","e":"Lollapalooza Brasil","g":"Rock","st":"confirmado","d":"2027-03-20","dl":"","c":"São Paulo","uf":"SP","v":"Autódromo de Interlagos","vt":"festival","p":"R$ 460–2.320","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Atração do sábado da 15ª edição do festival no país.","src":"FOYER — agenda de shows internacionais 2027"},{"id":41,"a":"Charli XCX","e":"Lollapalooza Brasil","g":"Pop","st":"confirmado","d":"2027-03-21","dl":"","c":"São Paulo","uf":"SP","v":"Autódromo de Interlagos","vt":"festival","p":"R$ 460–2.320","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Atração do domingo da 15ª edição do festival no país.","src":"FOYER — agenda de shows internacionais 2027"},{"id":42,"a":"The Prodigy","e":"Lollapalooza Brasil","g":"Eletrônica","st":"confirmado","d":"2027-03-21","dl":"","c":"São Paulo","uf":"SP","v":"Autódromo de Interlagos","vt":"festival","p":"R$ 460–2.320","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Atração do domingo da 15ª edição do festival no país.","src":"FOYER — agenda de shows internacionais 2027"},{"id":43,"a":"Fontaines D.C.","e":"Lollapalooza Brasil","g":"Indie","st":"confirmado","d":"2027-03-21","dl":"","c":"São Paulo","uf":"SP","v":"Autódromo de Interlagos","vt":"festival","p":"R$ 460–2.320","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Atração do domingo da 15ª edição do festival no país.","src":"FOYER — agenda de shows internacionais 2027"},{"id":44,"a":"The Neighbourhood","e":"Lollapalooza Brasil","g":"Indie","st":"confirmado","d":"2027-03-21","dl":"","c":"São Paulo","uf":"SP","v":"Autódromo de Interlagos","vt":"festival","p":"R$ 460–2.320","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Atração do domingo da 15ª edição do festival no país.","src":"FOYER — agenda de shows internacionais 2027"},{"id":45,"a":"Queens of the Stone Age","e":"","g":"Rock","st":"confirmado","d":"2027-03-21","dl":"","c":"Curitiba","uf":"PR","v":"Pedreira Paulo Leminski","vt":"festival","p":"R$ 245–920","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Show solo com abertura do trio paulistano Ema Stoned.","src":"FOYER — agenda de shows internacionais 2027"},{"id":46,"a":"Louis Tomlinson","e":"","g":"Pop","st":"confirmado","d":"2027-04-06","dl":"","c":"São Paulo","uf":"SP","v":"Suhai Music Hall","vt":"casa_de_show","p":"R$ 285–890","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Turnê do terceiro disco, How Did I Get Here?; ex-integrante do One Direction.","src":"FOYER — agenda de shows internacionais 2027"},{"id":47,"a":"Louis Tomlinson","e":"","g":"Pop","st":"confirmado","d":"2027-04-07","dl":"","c":"São Paulo","uf":"SP","v":"Suhai Music Hall","vt":"casa_de_show","p":"R$ 285–890","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"Segunda data aberta por causa da procura; turnê do terceiro disco, How Did I Get Here?.","src":"FOYER — agenda de shows internacionais 2027"},{"id":48,"a":"Pixies","e":"","g":"Rock","st":"confirmado","d":"2027-04-07","dl":"","c":"Curitiba","uf":"PR","v":"","vt":"outro","p":"","s":"desconhecido","ns":"","nl":"","tp":"","n":"Passagem por três cidades brasileiras.","src":"FOYER — agenda de shows internacionais 2027"},{"id":49,"a":"Pixies","e":"","g":"Rock","st":"confirmado","d":"2027-04-09","dl":"","c":"São Paulo","uf":"SP","v":"Espaço Unimed","vt":"casa_de_show","p":"R$ 230–820","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Passagem por três cidades brasileiras.","src":"FOYER — agenda de shows internacionais 2027"},{"id":50,"a":"Slash","e":"","g":"Rock","st":"confirmado","d":"2027-04-10","dl":"","c":"Florianópolis","uf":"SC","v":"Arena Opus","vt":"arena","p":"R$ 150–995","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Com Myles Kennedy & The Conspirators; Slash é guitarrista do Guns N' Roses.","src":"FOYER — agenda de shows internacionais 2027"},{"id":51,"a":"Pixies","e":"","g":"Rock","st":"confirmado","d":"2027-04-11","dl":"","c":"Brasília","uf":"DF","v":"Ginásio Nilson Nelson","vt":"arena","p":"","s":"a_venda","ns":"","nl":"","tp":"Sympla","n":"Passagem por três cidades brasileiras.","src":"FOYER — agenda de shows internacionais 2027"},{"id":52,"a":"Slash","e":"","g":"Rock","st":"confirmado","d":"2027-04-11","dl":"","c":"Curitiba","uf":"PR","v":"Live Curitiba","vt":"casa_de_show","p":"R$ 150–995","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Com Myles Kennedy & The Conspirators; Slash é guitarrista do Guns N' Roses.","src":"FOYER — agenda de shows internacionais 2027"},{"id":53,"a":"Slash","e":"","g":"Rock","st":"confirmado","d":"2027-04-13","dl":"","c":"Rio de Janeiro","uf":"RJ","v":"Fundição Progresso","vt":"casa_de_show","p":"R$ 150–995","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Com Myles Kennedy & The Conspirators; Slash é guitarrista do Guns N' Roses.","src":"FOYER — agenda de shows internacionais 2027"},{"id":54,"a":"Slash","e":"","g":"Rock","st":"confirmado","d":"2027-04-14","dl":"","c":"São Paulo","uf":"SP","v":"Espaço Unimed","vt":"casa_de_show","p":"R$ 150–995","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Com Myles Kennedy & The Conspirators; Slash é guitarrista do Guns N' Roses.","src":"FOYER — agenda de shows internacionais 2027"},{"id":55,"a":"Black Eyed Peas","e":"Nu RockCorps","g":"Hip hop","st":"confirmado","d":"2027-04-17","dl":"","c":"São Paulo","uf":"SP","v":"Nubank Parque","vt":"estadio","p":"","s":"sem_venda","ns":"","nl":"","tp":"","n":"Divide o palco com João Gomes; clientes Nubank trocam quatro horas de trabalho voluntário em ONG parceira pela entrada.","src":"FOYER — agenda de shows internacionais 2027"},{"id":56,"a":"Edguy","e":"Bangers Open Air","g":"Metal","st":"confirmado","d":"2027-04-24","dl":"","c":"São Paulo","uf":"SP","v":"Memorial da América Latina","vt":"festival","p":"","s":"a_venda","ns":"","nl":"","tp":"Clube do Ingresso","n":"Festival de metal antes chamado Summer Breeze; ingressos para um ou dois dias.","src":"FOYER — agenda de shows internacionais 2027"},{"id":57,"a":"Children of Bodom","e":"Bangers Open Air","g":"Metal","st":"confirmado","d":"2027-04-24","dl":"","c":"São Paulo","uf":"SP","v":"Memorial da América Latina","vt":"festival","p":"","s":"a_venda","ns":"","nl":"","tp":"Clube do Ingresso","n":"Festival de metal antes chamado Summer Breeze; ingressos para um ou dois dias.","src":"FOYER — agenda de shows internacionais 2027"},{"id":58,"a":"Hammerfall","e":"Bangers Open Air","g":"Metal","st":"confirmado","d":"2027-04-24","dl":"","c":"São Paulo","uf":"SP","v":"Memorial da América Latina","vt":"festival","p":"","s":"a_venda","ns":"","nl":"","tp":"Clube do Ingresso","n":"Festival de metal antes chamado Summer Breeze; ingressos para um ou dois dias.","src":"FOYER — agenda de shows internacionais 2027"},{"id":59,"a":"King Diamond","e":"Bangers Open Air","g":"Metal","st":"confirmado","d":"2027-04-25","dl":"","c":"São Paulo","uf":"SP","v":"Memorial da América Latina","vt":"festival","p":"","s":"a_venda","ns":"","nl":"","tp":"Clube do Ingresso","n":"Festival de metal antes chamado Summer Breeze; ingressos para um ou dois dias.","src":"FOYER — agenda de shows internacionais 2027"},{"id":60,"a":"Amon Amarth","e":"Bangers Open Air","g":"Metal","st":"confirmado","d":"2027-04-25","dl":"","c":"São Paulo","uf":"SP","v":"Memorial da América Latina","vt":"festival","p":"","s":"a_venda","ns":"","nl":"","tp":"Clube do Ingresso","n":"Festival de metal antes chamado Summer Breeze; ingressos para um ou dois dias.","src":"FOYER — agenda de shows internacionais 2027"},{"id":61,"a":"Emperor","e":"Bangers Open Air","g":"Metal","st":"confirmado","d":"2027-04-25","dl":"","c":"São Paulo","uf":"SP","v":"Memorial da América Latina","vt":"festival","p":"","s":"a_venda","ns":"","nl":"","tp":"Clube do Ingresso","n":"Festival de metal antes chamado Summer Breeze; ingressos para um ou dois dias.","src":"FOYER — agenda de shows internacionais 2027"},{"id":62,"a":"Damien Rice","e":"","g":"Folk","st":"confirmado","d":"2027-05-03","dl":"","c":"São Paulo","uf":"SP","v":"Sala São Paulo","vt":"casa_de_show","p":"","s":"a_venda","ns":"","nl":"","tp":"","n":"Turnê 25 Years, 25 Cities, com limite de quatro ingressos por CPF.","src":"FOYER — agenda de shows internacionais 2027"},{"id":63,"a":"Simple Plan","e":"","g":"Rock","st":"confirmado","d":"2027-05-13","dl":"","c":"Rio de Janeiro","uf":"RJ","v":"Qualistage","vt":"casa_de_show","p":"R$ 195–795","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Noite dividida com All Time Low, pela 30e.","src":"FOYER — agenda de shows internacionais 2027"},{"id":64,"a":"All Time Low","e":"","g":"Rock","st":"confirmado","d":"2027-05-13","dl":"","c":"Rio de Janeiro","uf":"RJ","v":"Qualistage","vt":"casa_de_show","p":"R$ 195–795","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Noite dividida com Simple Plan, pela 30e.","src":"FOYER — agenda de shows internacionais 2027"},{"id":65,"a":"Simple Plan","e":"","g":"Rock","st":"confirmado","d":"2027-05-15","dl":"","c":"Curitiba","uf":"PR","v":"Arena da Baixada","vt":"estadio","p":"R$ 215–575","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Noite dividida com All Time Low, com Fresno, Set It Off e Di Ferrero na programação, pela 30e.","src":"FOYER — agenda de shows internacionais 2027"},{"id":66,"a":"All Time Low","e":"","g":"Rock","st":"confirmado","d":"2027-05-15","dl":"","c":"Curitiba","uf":"PR","v":"Arena da Baixada","vt":"estadio","p":"R$ 215–575","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Noite dividida com Simple Plan, com Fresno, Set It Off e Di Ferrero na programação, pela 30e.","src":"FOYER — agenda de shows internacionais 2027"},{"id":67,"a":"Set It Off","e":"","g":"Rock","st":"confirmado","d":"2027-05-15","dl":"","c":"Curitiba","uf":"PR","v":"Arena da Baixada","vt":"estadio","p":"R$ 215–575","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Completa a programação de Simple Plan e All Time Low, com Fresno e Di Ferrero, pela 30e.","src":"FOYER — agenda de shows internacionais 2027"},{"id":68,"a":"Simple Plan","e":"","g":"Rock","st":"confirmado","d":"2027-05-16","dl":"","c":"São Paulo","uf":"SP","v":"Nubank Parque","vt":"estadio","p":"R$ 215–575","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Noite dividida com All Time Low, com Fresno, Set It Off e Di Ferrero na programação, pela 30e.","src":"FOYER — agenda de shows internacionais 2027"},{"id":69,"a":"All Time Low","e":"","g":"Rock","st":"confirmado","d":"2027-05-16","dl":"","c":"São Paulo","uf":"SP","v":"Nubank Parque","vt":"estadio","p":"R$ 215–575","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Noite dividida com Simple Plan, com Fresno, Set It Off e Di Ferrero na programação, pela 30e.","src":"FOYER — agenda de shows internacionais 2027"},{"id":70,"a":"Set It Off","e":"","g":"Rock","st":"confirmado","d":"2027-05-16","dl":"","c":"São Paulo","uf":"SP","v":"Nubank Parque","vt":"estadio","p":"R$ 215–575","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Completa a programação de Simple Plan e All Time Low, com Fresno e Di Ferrero, pela 30e.","src":"FOYER — agenda de shows internacionais 2027"},{"id":71,"a":"Tove Lo","e":"Estrus Tour","g":"Pop","st":"confirmado","d":"2027-05-20","dl":"","c":"São Paulo","uf":"SP","v":"Komplexo Tempo","vt":"casa_de_show","p":"R$ 200–1.000","s":"a_venda","ns":"","nl":"","tp":"Sympla","n":"Data extra anunciada após a demanda pela apresentação já marcada da Estrus Tour.","src":"tracklist.com.br"},{"id":72,"a":"Tove Lo","e":"Estrus Tour","g":"Pop","st":"confirmado","d":"2027-05-21","dl":"","c":"São Paulo","uf":"SP","v":"Komplexo Tempo","vt":"casa_de_show","p":"R$ 200–1.000","s":"a_venda","ns":"","nl":"","tp":"Sympla","n":"Show solo da Estrus Tour.","src":"disconecta.com.br"},{"id":73,"a":"Tove Lo","e":"Festival Coolritiba","g":"Pop","st":"confirmado","d":"2027-05-23","dl":"","c":"Curitiba","uf":"PR","v":"Pedreira","vt":"festival","p":"","s":"desconhecido","ns":"","nl":"","tp":"","n":"Apresentação dentro da programação do festival, na passagem da Estrus Tour.","src":"tracklist.com.br"},{"id":74,"a":"Within Temptation","e":"Through Fire & Ashes","g":"Metal","st":"confirmado","d":"2027-06-06","dl":"","c":"Rio de Janeiro","uf":"RJ","v":"Vivo Rio","vt":"casa_de_show","p":"","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Show próprio, formato que a banda não fazia no país desde 2014, pela Opus.","src":"acessomusic.com.br"},{"id":75,"a":"Within Temptation","e":"Through Fire & Ashes","g":"Metal","st":"confirmado","d":"2027-06-08","dl":"","c":"São Paulo","uf":"SP","v":"Vibra São Paulo","vt":"casa_de_show","p":"","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Show próprio, formato que a banda não fazia no país desde 2014, pela Opus.","src":"acessomusic.com.br"},{"id":76,"a":"Australian Crawl","e":"Brazilian Tour 2027","g":"Rock","st":"confirmado","d":"2027-08-07","dl":"","c":"Florianópolis","uf":"SC","v":"","vt":"outro","p":"","s":"a_venda","ns":"","nl":"","tp":"Q2","n":"Primeira turnê da banda desde 1986 e estreia nos palcos brasileiros, após quatro décadas.","src":"lifefashionmag.com"},{"id":77,"a":"Australian Crawl","e":"Brazilian Tour 2027","g":"Rock","st":"confirmado","d":"2027-08-08","dl":"","c":"Porto Alegre","uf":"RS","v":"","vt":"outro","p":"","s":"a_venda","ns":"","nl":"","tp":"Q2","n":"Primeira turnê da banda desde 1986 e estreia nos palcos brasileiros, após quatro décadas.","src":"lifefashionmag.com"},{"id":78,"a":"Hilary Duff","e":"","g":"Pop","st":"confirmado","d":"2027-08-13","dl":"","c":"São Paulo","uf":"SP","v":"Espaço Unimed","vt":"casa_de_show","p":"R$ 295–940","s":"esgotado","ns":"","nl":"","tp":"Ticketmaster","n":"The Lucky Me Tour, pela Live Nation; primeira data esgotada.","src":"FOYER — agenda de shows internacionais 2027"},{"id":79,"a":"Hilary Duff","e":"","g":"Pop","st":"confirmado","d":"2027-08-14","dl":"","c":"São Paulo","uf":"SP","v":"Espaço Unimed","vt":"casa_de_show","p":"R$ 295–940","s":"a_venda","ns":"","nl":"","tp":"Ticketmaster","n":"The Lucky Me Tour, pela Live Nation; data extra aberta após o esgotamento da primeira.","src":"FOYER — agenda de shows internacionais 2027"},{"id":80,"a":"Slipknot","e":"The Town","g":"Metal","st":"confirmado","d":"2027-09-04","dl":"","c":"São Paulo","uf":"SP","v":"Autódromo de Interlagos","vt":"festival","p":"","s":"desconhecido","ns":"","nl":"","tp":"","n":"Palco Skyline do The Town; restante da programação ainda não divulgado.","src":"FOYER — agenda de shows internacionais 2027"},{"id":81,"a":"Marilyn Manson","e":"The Town","g":"Metal","st":"confirmado","d":"2027-09-04","dl":"","c":"São Paulo","uf":"SP","v":"Autódromo de Interlagos","vt":"festival","p":"","s":"desconhecido","ns":"","nl":"","tp":"","n":"Palco Skyline do The Town; restante da programação ainda não divulgado.","src":"FOYER — agenda de shows internacionais 2027"},{"id":82,"a":"Bon Jovi","e":"The Town 2027","g":"Rock","st":"confirmado","d":"2027-09-05","dl":"","c":"São Paulo","uf":"SP","v":"Cidade da Música","vt":"festival","p":"","s":"em_breve","ns":"2026-12-15T12:00","nl":"Venda geral do The Town Card","tp":"Ticketmaster Brasil","n":"Headliner do palco Skyline e único show da banda no Brasil, na retomada das turnês com a Forever Tour.","src":"adnews.com.br"},{"id":83,"a":"Olivia Rodrigo","e":"The Unraveled Tour (rumor)","g":"Pop","st":"boato","d":"2027-09-20","dl":"20 de setembro de 2027 (rumor)","c":"Salvador","uf":"BA","v":"Arena Fonte Nova","vt":"estadio","p":"","s":"desconhecido","ns":"","nl":"","tp":"","n":"Publicações virais citam show na Arena Fonte Nova nessa data, sem fonte verificável. A turnê foi anunciada sem o Brasil e termina em maio de 2027, então trate com bastante cautela.","src":"Quenty","t":"frio"},{"id":84,"a":"Faith No More","e":"","g":"Rock","st":"confirmado","d":"2027-10-29","dl":"","c":"São Paulo","uf":"SP","v":"Nubank Parque","vt":"estadio","p":"R$ 172,50–1.785","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Atração principal, com abertura de Alice in Chains e Mastodon, pela 30e.","src":"FOYER — agenda de shows internacionais 2027"},{"id":85,"a":"Alice in Chains","e":"","g":"Rock","st":"confirmado","d":"2027-10-29","dl":"","c":"São Paulo","uf":"SP","v":"Nubank Parque","vt":"estadio","p":"R$ 172,50–1.785","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Abertura para Faith No More, com Mastodon, pela 30e.","src":"FOYER — agenda de shows internacionais 2027"},{"id":86,"a":"Mastodon","e":"","g":"Metal","st":"confirmado","d":"2027-10-29","dl":"","c":"São Paulo","uf":"SP","v":"Nubank Parque","vt":"estadio","p":"R$ 172,50–1.785","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Abertura para Faith No More, com Alice in Chains, pela 30e.","src":"FOYER — agenda de shows internacionais 2027"},{"id":87,"a":"Faith No More","e":"","g":"Rock","st":"confirmado","d":"2027-10-31","dl":"","c":"Curitiba","uf":"PR","v":"Arena da Baixada","vt":"estadio","p":"","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Atração principal, com abertura de Alice in Chains e Mastodon, pela 30e.","src":"FOYER — agenda de shows internacionais 2027"},{"id":88,"a":"Alice in Chains","e":"","g":"Rock","st":"confirmado","d":"2027-10-31","dl":"","c":"Curitiba","uf":"PR","v":"Arena da Baixada","vt":"estadio","p":"","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Abertura para Faith No More, com Mastodon, pela 30e.","src":"FOYER — agenda de shows internacionais 2027"},{"id":89,"a":"Mastodon","e":"","g":"Metal","st":"confirmado","d":"2027-10-31","dl":"","c":"Curitiba","uf":"PR","v":"Arena da Baixada","vt":"estadio","p":"","s":"a_venda","ns":"","nl":"","tp":"Eventim","n":"Abertura para Faith No More, com Alice in Chains, pela 30e.","src":"FOYER — agenda de shows internacionais 2027"},{"id":90,"a":"Alanis Morissette","e":"Thank U, Brasil","g":"Rock","st":"confirmado","d":"2027-11-18","dl":"","c":"São Paulo","uf":"SP","v":"Nubank Parque","vt":"estadio","p":"R$ 247,50–995","s":"em_breve","ns":"2026-12-14T10:00","nl":"Pré-venda Itaú Personnalité e Private","tp":"Eventim","n":"Show único e exclusivo para o Brasil, celebrando 30 anos da primeira visita da cantora ao país.","src":"www.uol.com.br"},{"id":91,"a":"Dua Lipa","e":"Todo Mundo no Rio 2027","g":"Pop","st":"boato","d":"","dl":"2027 — anúncio previsto para fevereiro","c":"Rio de Janeiro","uf":"RJ","v":"Praia de Copacabana","vt":"outro","p":"Gratuito (previsto)","s":"sem_venda","ns":"","nl":"","tp":"","n":"A equipe dela negocia para comandar o megashow gratuito de Copacabana e patrocinadores prefeririam Dua Lipa, que já tem estrutura de palco pronta. Ainda não há contrato nem anúncio oficial.","src":"quenty.com.br","t":"quente"},{"id":92,"a":"Katy Perry","e":"Todo Mundo no Rio 2027","g":"Pop","st":"boato","d":"","dl":"2027 — anúncio previsto para fevereiro","c":"Rio de Janeiro","uf":"RJ","v":"Praia de Copacabana","vt":"outro","p":"Gratuito (previsto)","s":"sem_venda","ns":"","nl":"","tp":"","n":"Também negocia para o Todo Mundo no Rio 2027, mas sem turnê em andamento ela aparece com mais força nos bastidores como possibilidade para 2028. Nada assinado até agora.","src":"quenty.com.br","t":"morno"},{"id":93,"a":"Coldplay","e":"","g":"Rock","st":"boato","d":"","dl":"2027, sem datas","c":"Belém","uf":"PA","v":"","vt":"outro","p":"","s":"desconhecido","ns":"","nl":"","tp":"","n":"Chris Martin prometeu no palco, durante show beneficente em Belém, que o Coldplay volta ao Brasil em 2027 com show completo. A banda ainda não divulgou datas, cidades nem locais.","src":"Quenty","t":"morno"},{"id":94,"a":"Olivia Rodrigo","e":"The Unraveled Tour (negociação)","g":"Pop","st":"boato","d":"","dl":"2027, sem datas","c":"São Paulo","uf":"SP","v":"","vt":"outro","p":"","s":"desconhecido","ns":"","nl":"","tp":"","n":"Jornalistas apontam negociação para dois shows no Brasil — um em São Paulo e outro em cidade não revelada, com Curitiba e o The Town citados nas versões. Nada confirmado pela artista ou por produtora; a turnê anunciada não inclui o Brasil.","src":"Quenty","t":"morno"},{"id":95,"a":"Bruce Dickinson","e":"Turnê solo PsychoGod","g":"Metal","st":"boato","d":"","dl":"Provavelmente início de 2028","c":"","uf":"","v":"","vt":"outro","p":"","s":"desconhecido","ns":"","nl":"","tp":"","n":"O vocalista do Iron Maiden disse que quer uma turnê solo maior pelo Brasil — Manaus, Recife, Fortaleza e Belém além do eixo Sul–Sudeste —, mas 2028 é o cenário provável e não há data nem cidade confirmada. O álbum PsychoGod sai em 12/03/2027.","src":"Whiplash.Net","t":"morno"},{"id":96,"a":"Beyoncé","e":"","g":"R&B/Soul","st":"boato","d":"","dl":"2027, sem datas","c":"","uf":"","v":"","vt":"estadio","p":"","s":"desconhecido","ns":"","nl":"","tp":"","n":"Rumor de turnê de estádios em sete países, incluindo o Brasil, sem data, local ou produtora confirmados. Fãs especulam Rio de Janeiro e São Paulo como possíveis paradas.","src":"PurePop","t":"frio"}];
+const NOW = new Date();
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = t => String(t).trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const MES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const MESL = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const SEM = ["dom","seg","ter","qua","qui","sex","sáb"];
+const pd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const longDate = s => { const d = pd(s); return `${SEM[d.getDay()]}, ${d.getDate()} de ${MESL[d.getMonth()]} de ${d.getFullYear()}`; };
+const VT = {estadio:"Estádio",arena:"Arena",casa_de_show:"Casa de show",festival:"Festival",outro:"Outro"};
+const SALE = {a_venda:["À venda","t-venda"],em_breve:["Abre em breve","t-breve"],esgotado:["Esgotado","t-esg"],sem_venda:["Sem venda","t-sem"],desconhecido:["A confirmar","t-desc"]};
+const KEY = "ppv-app-v1";
+let S = {city:"", follows:["Alanis Morissette","Foo Fighters"], saved:[], watch:[], votes:[], extra:[], plan:"Grátis", bill:"anual", read:[], prefs:{anuncio:true,prevenda:true,boato:true,whats:false}, theme:""};
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const toast = t => { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("on"), 2200); };
+
+const shows = DATA.filter(x => x.st === "confirmado" && x.d && pd(x.d) >= new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()));
+const rumors = DATA.filter(x => x.st === "boato");
+const byId = id => DATA.find(x => x.id === id);
+const cities = [...new Set(shows.map(x => x.c).filter(Boolean))].sort((a,b) => a.localeCompare(b,"pt"));
+const genres = [...new Set(shows.map(x => x.g))].sort((a,b) => a.localeCompare(b,"pt"));
+const artists = [...new Set(DATA.map(x => x.a))].sort((a,b) => a.localeCompare(b,"pt"));
+const isFol = a => S.follows.some(f => norm(f) === norm(a));
+
+/* Poster art */
+const PAL = {Rock:["#ffd60a","#ff6b35"],Metal:["#ff2e2e","#7a0d0d"],Pop:["#ff2e7e","#8b5cf6"],Latino:["#ff8a00","#ff2e7e"],Eletrônica:["#00e1ff","#3d5aff"],"Hip hop":["#ffd60a","#00c853"],"R&B/Soul":["#c084fc","#ff2e7e"],Indie:["#3ddc84","#00b3ff"],Folk:["#f59e0b","#16a34a"],"K-pop":["#ff7ae0","#7c3aed"]};
+function art(name, genre, w = 400, h = 400, seed = 1) {
+  const [c1, c2] = PAL[genre] || ["#ffd60a","#ff2e7e"];
+  let r = 0; for (const ch of name) r = (r * 31 + ch.charCodeAt(0) + seed) % 9973;
+  const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  const uid = "a" + Math.floor(rnd() * 1e9);
+  let beams = "";
+  for (let i = 0; i < 4; i++) {
+    const ox = w * (i + .5) / 4, tx = ox + (rnd() - .5) * w * .8, sp = 40 + rnd() * 70;
+    beams += `<polygon points="${ox-4},0 ${ox+4},0 ${tx+sp},${h} ${tx-sp},${h}" fill="${i%2?c2:c1}" opacity=".35"/><circle cx="${ox}" cy="3" r="6" fill="#fff"/>`;
+  }
+  let crowd = "";
+  for (let x = -10; x < w + 20; x += 16 + rnd() * 12) {
+    const y = h * .86 + (rnd() - .5) * 12, rr = 8 + rnd() * 5;
+    crowd += `<circle cx="${x}" cy="${y}" r="${rr}"/><rect x="${x-rr*1.5}" y="${y+rr*.6}" width="${rr*3}" height="${h}" rx="${rr}"/>`;
+    if (rnd() < .28) { const ax = x + rr, t = y - 30 - rnd() * 25; crowd += `<rect x="${ax-3}" y="${t}" width="6" height="${y-t}" rx="3"/>`; if (rnd() < .5) crowd += `<rect x="${ax-5}" y="${t-12}" width="10" height="14" rx="2" fill="#fff"/>`; }
+  }
+  const words = name.toUpperCase().replace(/ FEAT\..*/, "").split(" ");
+  const lines = []; let cur = "";
+  for (const wd of words) { if ((cur + " " + wd).trim().length > 11 && cur) { lines.push(cur); cur = wd; } else cur = (cur + " " + wd).trim(); }
+  lines.push(cur);
+  const L = lines.slice(0, 3), maxLen = Math.max(...L.map(l => l.length), 4);
+  const fs = Math.min(h * .2, w * 1.3 / maxLen), y0 = h * .48 - (L.length - 1) * fs * .48;
+  const txt = L.map((l, i) => `<text x="${w/2}" y="${y0 + i * fs * .96}" text-anchor="middle" font-family="Archivo,Impact,sans-serif" font-weight="900" font-stretch="125%" font-size="${fs}" fill="${i%2?"#ffffff":c1}" stroke="#0e0e10" stroke-width="2" paint-order="stroke">${esc(l)}</text>`).join("");
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Pôster ilustrado de ${esc(name)}"><defs><radialGradient id="${uid}" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="${c2}" stop-opacity=".9"/><stop offset="1" stop-color="#0e0e10"/></radialGradient></defs><rect width="${w}" height="${h}" fill="#0e0e10"/><rect width="${w}" height="${h}" fill="url(#${uid})"/>${beams}${txt}<g fill="#0e0e10">${crowd}</g></svg>`;
+}
+const saleTag = s => { const [t, c] = SALE[s] || SALE.desconhecido; return `<span class="tag ${c}">${t}</span>`; };
+const where = x => [x.v || "Local a confirmar", x.c].filter(Boolean).join(" · ");
+
+/* Router */
+const VIEWS = ["inicio","agenda","boatos","votar","perfil"];
+function go(v, push = true) {
+  if (!VIEWS.includes(v)) v = "inicio";
+  $$(".view").forEach(el => el.classList.toggle("on", el.id === "v-" + v));
+  $$(".tabs button").forEach(b => b.dataset.go === v ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
+  if (push && location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
+  window.scrollTo(0, 0);
+}
+$$(".tabs button").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+window.addEventListener("hashchange", () => go(location.hash.slice(1), false));
+
+/* Início */
+function sales() {
+  return shows.filter(x => x.s === "em_breve" && x.ns).sort((a,b) => a.ns.localeCompare(b.ns))
+    .filter((x, i, arr) => arr.findIndex(y => y.a === x.a && y.ns === x.ns) === i);
+}
+function renderHome() {
+  const c = S.city;
+  $("#city-lbl").textContent = c || "Todas";
+  $("#hello-sub").textContent = c ? `Shows internacionais, pré-vendas e boatos, com destaque para ${c}.` : "Shows internacionais, pré-vendas e boatos num lugar só.";
+  $("#sale-rail").innerHTML = sales().map(x => {
+    const d = new Date(x.ns + ":00-03:00");
+    return `<button class="ticket" data-show="${x.id}"><span class="k">${esc(x.nl || "Abertura de venda")}</span><h3>${esc(x.a)}</h3><span class="w">${esc(where(x))}</span>
+      <div class="cd" data-at="${d.getTime()}"><span><b>–</b><i>dias</i></span><span><b>–</b><i>horas</i></span><span><b>–</b><i>min</i></span></div>
+      <span class="stub"><span>${SEM[d.getDay()]}<b>${d.getDate()}/${d.getMonth()+1}</b>${String(d.getHours()).padStart(2,"0")}h · ${esc(x.tp || "")}</span></span></button>`;
+  }).join("") || `<p class="empty">Nenhuma venda abrindo nos próximos dias.</p>`;
+  tick();
+  const list = shows.filter(x => !c || x.c === c);
+  $("#stats").innerHTML = [[list.length, c ? `shows em ${c}` : "shows confirmados"], [new Set(list.map(x => x.a)).size, "artistas"], [rumors.length, "boatos no ar"]]
+    .map(([n, l]) => `<div class="stat"><b>${n}</b><span>${esc(l)}</span></div>`).join("");
+  $("#near-h").textContent = c ? `Em ${c}` : "Próximos shows";
+  const seen = new Set();
+  $("#near-row").innerHTML = (list.length ? list : shows).filter(x => !seen.has(x.a) && seen.add(x.a)).slice(0, 12).map(x => {
+    const d = pd(x.d);
+    return `<button class="mini" data-show="${x.id}"><span class="art">${art(x.a, x.g, 300, 300)}</span><b>${esc(x.a)}</b><small>${d.getDate()} ${MES[d.getMonth()]} · ${esc(x.c)}</small></button>`;
+  }).join("");
+  $("#hot-list").innerHTML = rumors.filter(r => r.t === "quente").concat(rumors.filter(r => r.t === "morno")).slice(0, 3).map(rumorRow).join("");
+}
+const rumorRow = r => `<button class="hotc" data-rumor="${r.id}"><span class="therm th-${r.t}"><svg><use href="#i-fire"/></svg></span><span class="tx"><b>${esc(r.a)}</b><small>${esc(r.e || r.c || "Brasil")} · ${esc(r.dl)}</small></span><svg><use href="#i-chev"/></svg></button>`;
+function tick() {
+  $$(".cd[data-at]").forEach(el => {
+    let t = Math.max(0, Math.floor((+el.dataset.at - Date.now()) / 1000));
+    const v = [Math.floor(t / 86400), Math.floor(t % 86400 / 3600), Math.floor(t % 3600 / 60)];
+    el.querySelectorAll("b").forEach((b, i) => b.textContent = String(v[i]).padStart(2, "0"));
+    if (t === 0) el.innerHTML = `<span style="min-width:auto"><b>Aberta!</b><i>corre pra fila</i></span>`;
+  });
+}
+setInterval(tick, 15000);
+
+/* Agenda */
+const fill = (sel, label, opts) => { $(sel).innerHTML = `<option value="">${label}</option>` + opts.map(o => `<option>${esc(o)}</option>`).join(""); };
+fill("#f-city", "Cidade", cities); fill("#f-genre", "Gênero", genres);
+$("#artists-dl").innerHTML = artists.map(a => `<option value="${esc(a)}">`).join("");
+let LIMIT = 40;
+function renderAgenda() {
+  const q = norm($("#q").value), fc = $("#f-city").value, fg = $("#f-genre").value, ft = $("#f-type").value, fs = $("#f-sale").value, fm = $("#f-mine").value;
+  ["#f-city","#f-genre","#f-type","#f-sale","#f-mine"].forEach(s => $(s).classList.toggle("set", !!$(s).value));
+  const list = shows.filter(x => (!q || norm(x.a + " " + x.e + " " + x.v + " " + x.c).includes(q)) && (!fc || x.c === fc) && (!fg || x.g === fg) && (!ft || x.vt === ft) && (!fs || x.s === fs)
+    && (!fm || (fm === "seg" ? isFol(x.a) : S.saved.includes(x.id))));
+  $("#count").textContent = `${list.length} ${list.length === 1 ? "show" : "shows"}`;
+  if (!list.length) { $("#agenda-list").innerHTML = `<p class="empty">Nada por aqui com esses filtros.${fm === "seg" ? " Siga artistas no Perfil." : ""}</p>`; return; }
+  let html = "", last = "";
+  list.slice(0, LIMIT).forEach(x => {
+    const d = pd(x.d), m = MESL[d.getMonth()] + " " + d.getFullYear();
+    if (m !== last) { if (last) html += "</div>"; html += `<h2 class="month">${m}</h2><div class="rows">`; last = m; }
+    html += `<div class="row" role="button" tabindex="0" data-show="${x.id}"><span class="date"><b>${d.getDate()}</b><small>${SEM[d.getDay()]}</small></span>
+      <span class="tx"><b>${esc(x.a)}</b><small>${esc(where(x))}</small><span>${saleTag(x.s)}</span></span>
+      <button class="star" data-star="${x.id}" aria-label="Salvar ${esc(x.a)}" aria-pressed="${S.saved.includes(x.id)}"><svg><use href="#i-star"/></svg></button></div>`;
+  });
+  html += "</div>";
+  if (list.length > LIMIT) html += `<button class="btn btn-o more" id="more">Mostrar mais ${list.length - LIMIT}</button>`;
+  $("#agenda-list").innerHTML = html;
+}
+["#q","#f-city","#f-genre","#f-type","#f-sale","#f-mine"].forEach(s => $(s).addEventListener("input", () => { LIMIT = 40; renderAgenda(); }));
+$("#agenda-list").addEventListener("click", e => { if (e.target.closest("#more")) { LIMIT += 40; renderAgenda(); } });
+
+/* Boatos */
+let RT = "";
+function renderRumors() {
+  $("#rumor-list").innerHTML = rumors.filter(r => !RT || r.t === RT).sort((a,b) => ["quente","morno","frio"].indexOf(a.t) - ["quente","morno","frio"].indexOf(b.t)).map(r => {
+    const on = S.watch.includes(r.id);
+    return `<article class="rcard"><div class="hd"><span class="therm th-${r.t}"><svg><use href="#i-fire"/></svg></span><h3>${esc(r.a)}</h3><span class="tag ${r.t === "quente" ? "t-breve" : "t-desc"}">${r.t[0].toUpperCase() + r.t.slice(1)}</span></div>
+      <p class="where">${esc([r.v, r.c].filter(Boolean).join(", ") || "Brasil")} · ${esc(r.dl)}</p><p>${esc(r.n)}</p>
+      <div class="meter m-${r.t}"><i></i></div>
+      <div class="ft"><span class="src">${r.src ? "Fonte: " + esc(r.src) : "Fonte em apuração"}</span><button class="watch" data-watch="${r.id}" aria-pressed="${on}">${on ? "Vou ser avisado" : "Avisar se confirmar"}</button></div></article>`;
+  }).join("");
+}
+$$("[data-t]").forEach(b => b.addEventListener("click", () => { RT = b.dataset.t; $$("[data-t]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); renderRumors(); }));
+
+/* Votar */
+const BASE = [["Beyoncé",4820,"São Paulo"],["Taylor Swift",4310,"Rio de Janeiro"],["Bad Bunny",3155,"São Paulo"],["Billie Eilish",2740,"São Paulo"],["Sabrina Carpenter",2215,"Rio de Janeiro"],["Arctic Monkeys",1690,"Belo Horizonte"],["Radiohead",1320,"São Paulo"],["Paramore",980,"Curitiba"]];
+const VCITIES = [...new Set(cities.concat(["Belo Horizonte","Recife","Manaus","Belém"]))].sort((a,b) => a.localeCompare(b,"pt"));
+$("#ask-city").innerHTML = VCITIES.map(c => `<option${c === (S.city || "São Paulo") ? " selected" : ""}>${esc(c)}</option>`).join("");
+function renderVotes() {
+  const all = BASE.map(([n, v, c]) => ({n, v, c}));
+  S.extra.forEach(x => { if (!all.some(a => norm(a.n) === norm(x.n))) all.push({n: x.n, v: 0, c: x.c}); });
+  all.forEach(a => { if (S.votes.includes(norm(a.n))) a.v++; });
+  all.sort((a, b) => b.v - a.v);
+  const max = Math.max(1, ...all.map(a => a.v));
+  $("#vote-list").innerHTML = all.map((a, i) => { const on = S.votes.includes(norm(a.n));
+    return `<div class="vrow"><span class="n">${i + 1}</span><b>${esc(a.n)}</b><button class="vbtn" data-vote="${esc(a.n)}" aria-pressed="${on}">${on ? "Votei" : "Quero"}</button><span class="bar"><i style="width:${Math.max(3, a.v / max * 100)}%"></i></span><small>${a.v.toLocaleString("pt-BR")} ${a.v === 1 ? "voto" : "votos"} · mais pedido em ${esc(a.c)}</small></div>`; }).join("");
+}
+$("#ask").addEventListener("submit", e => {
+  e.preventDefault();
+  const n = $("#ask-name").value.trim().replace(/\s+/g, " "), c = $("#ask-city").value, k = norm(n);
+  if (n.length < 2) { $("#ask-msg").textContent = "Escreve o nome do artista."; $("#ask-name").focus(); return; }
+  if (!BASE.some(b => norm(b[0]) === k) && !S.extra.some(x => norm(x.n) === k)) S.extra.push({n, c});
+  if (!S.votes.includes(k)) S.votes.push(k);
+  save(); renderVotes(); $("#ask-name").value = "";
+  $("#ask-msg").textContent = `Pedido feito: ${n} em ${c}. Chama os amigos pra votar.`;
+});
+
+/* Perfil */
+const PREFS = [["anuncio","Novo show anunciado","Dos artistas que você segue"],["prevenda","Lembrete de pré-venda","Na véspera e 1 hora antes, com o cartão exigido"],["boato","Boato esquentou","Quando um boato que você vigia fica quente"],["whats","Alertas no WhatsApp","Além da notificação no celular","Fã+"]];
+function renderProfile() {
+  $("#fol-list").innerHTML = S.follows.length ? S.follows.map(a => `<span class="fchip">${esc(a)}<button data-unf="${esc(a)}" aria-label="Deixar de seguir ${esc(a)}"><svg><use href="#i-x"/></svg></button></span>`).join("") : `<span class="note" style="margin:0">Você ainda não segue ninguém.</span>`;
+  $("#prefs").innerHTML = PREFS.map(([k, t, s, lock]) => `<div class="sw"><span class="tx"><b>${t}${lock ? `<span class="lock">${lock}</span>` : ""}</b><small>${s}</small></span><button class="tg" role="switch" data-pref="${k}" aria-checked="${!!S.prefs[k]}" aria-label="${t}"></button></div>`).join("");
+  $("#plan-name").textContent = S.plan;
+  $("#plan-sub").textContent = S.plan === "Grátis" ? "Alertas de até 3 artistas" : `Cobrança ${S.bill} · em teste, sem cobrança`;
+  $$("[data-theme-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeSet === S.theme)));
+}
+function follow(a) {
+  a = a.trim(); if (!a) return;
+  if (isFol(a)) return toast(`Você já segue ${a}`);
+  if (S.plan === "Grátis" && S.follows.length >= 3) { toast("O plano Grátis segue até 3 artistas"); return openPlans(); }
+  S.follows.push(a); save(); renderAll(); toast(`Seguindo ${a}`);
+}
+$("#fol-form").addEventListener("submit", e => { e.preventDefault(); follow($("#fol-in").value); $("#fol-in").value = ""; });
+function applyTheme() { if (S.theme) document.documentElement.dataset.theme = S.theme; else delete document.documentElement.dataset.theme; }
+applyTheme();
+
+/* Alertas */
+function alerts() {
+  const out = [];
+  sales().forEach(x => out.push({id: "s" + x.id, ic: "i-bell", t: `${x.a}: ${x.nl || "venda abrindo"}`, s: `${x.ns.slice(8,10)}/${x.ns.slice(5,7)} às ${x.ns.slice(11,16)} · ${x.tp}`, show: x.id}));
+  const fol = new Set();
+  shows.filter(x => isFol(x.a)).forEach(x => { if (!fol.has(x.a)) { fol.add(x.a); out.push({id: "f" + x.id, ic: "i-star", t: `${x.a} tem show no Brasil`, s: `${longDate(x.d)} · ${where(x)}`, show: x.id}); } });
+  rumors.filter(r => r.t === "quente").forEach(r => out.push({id: "r" + r.id, ic: "i-fire", t: `Boato quente: ${r.a}`, s: r.e || r.dl, rumor: r.id}));
+  return out;
+}
+function badge() { const n = alerts().filter(a => !S.read.includes(a.id)).length; $("#bell-dot").textContent = n ? n : ""; }
+
+/* Sheet */
+let lastFocus = null;
+function openSheet(html) {
+  lastFocus = document.activeElement;
+  const sh = $("#sheet"); sh.innerHTML = `<div class="grab" aria-hidden="true"></div>` + html; sh.scrollTop = 0;
+  sh.classList.add("on"); $("#scrim").classList.add("on"); document.body.style.overflow = "hidden";
+  setTimeout(() => sh.focus(), 30);
+}
+function closeSheet() { $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); document.body.style.overflow = ""; if (lastFocus) lastFocus.focus(); }
+$("#scrim").addEventListener("click", closeSheet);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet").classList.contains("on")) closeSheet(); });
+const head = t => `<div class="sh-head"><h2 id="sheet-title">${t}</h2><button class="close" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>`;
+
+function openShow(id) {
+  const x = byId(id); if (!x) return;
+  const others = shows.filter(y => y.a === x.a && y.id !== x.id);
+  const d = pd(x.d), ymd = x.d.replace(/-/g, ""), nd = new Date(d); nd.setDate(nd.getDate() + 1);
+  const ymd2 = `${nd.getFullYear()}${String(nd.getMonth()+1).padStart(2,"0")}${String(nd.getDate()).padStart(2,"0")}`;
+  const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(x.a + " — show")}&dates=${ymd}/${ymd2}&location=${encodeURIComponent(where(x))}&details=${encodeURIComponent("Via Pago Pra Ver. " + (x.tp ? "Ingressos: " + x.tp : ""))}`;
+  const buy = `https://www.google.com/search?q=${encodeURIComponent(x.a + " " + x.c + " ingressos " + (x.tp || ""))}`;
+  const stay = `https://www.booking.com/searchresults.pt-br.html?ss=${encodeURIComponent((x.v ? x.v + ", " : "") + x.c)}&checkin=${x.d}&checkout=${nd.getFullYear()}-${String(nd.getMonth()+1).padStart(2,"0")}-${String(nd.getDate()).padStart(2,"0")}`;
+  const fol = isFol(x.a), sv = S.saved.includes(x.id);
+  openSheet(`<div class="sh-body" style="padding-top:12px"><div class="poster">${art(x.a, x.g, 640, 360, 7)}<button class="close" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+    <h2 class="dt-h" id="sheet-title">${esc(x.a)}</h2><p class="dt-e">${esc(x.e || x.g)}</p>
+    <div class="facts">
+      <div class="fact"><span>Quando</span><b>${longDate(x.d)}</b></div>
+      <div class="fact"><span>Onde</span><b>${esc(where(x))}${x.uf ? " – " + esc(x.uf) : ""}<br><small style="color:var(--mut);font-weight:600">${VT[x.vt] || ""}</small></b></div>
+      <div class="fact"><span>Venda</span><b>${saleTag(x.s)}${x.nl ? `<br>${esc(x.nl)} · ${x.ns.slice(8,10)}/${x.ns.slice(5,7)} às ${x.ns.slice(11,16)}` : ""}</b></div>
+      ${x.p ? `<div class="fact"><span>Preço</span><b>${esc(x.p)}</b></div>` : ""}
+      ${x.tp ? `<div class="fact"><span>Bilheteria</span><b>${esc(x.tp)}</b></div>` : ""}
+    </div>
+    ${x.n ? `<p class="dt-note">${esc(x.n)}</p>` : ""}
+    <div class="acts">
+      <a class="btn btn-y wide" href="${buy}" target="_blank" rel="noopener">Onde comprar${x.tp ? " · " + esc(x.tp) : ""}</a>
+      <button class="btn btn-k" data-fol="${esc(x.a)}">${fol ? "Seguindo" : "Seguir artista"}</button>
+      <button class="btn btn-o" data-star="${x.id}" aria-pressed="${sv}">${sv ? "Salvo" : "Salvar"}</button>
+      <a class="btn btn-o" href="${gcal}" target="_blank" rel="noopener">Pôr na agenda</a>
+      <a class="btn btn-o" href="${stay}" target="_blank" rel="noopener">Onde ficar</a>
+      <button class="btn btn-o wide" data-share="${x.id}">Copiar para mandar a um amigo</button>
+    </div>
+    <p class="copied" id="copied" role="status"></p>
+    ${others.length ? `<div class="other"><h3>Outras datas de ${esc(x.a)}</h3><div class="rows">${others.map(y => { const dd = pd(y.d); return `<button class="row" data-show="${y.id}"><span class="date"><b>${dd.getDate()}</b><small>${MES[dd.getMonth()]}</small></span><span class="tx"><b>${esc(y.c)}</b><small>${esc(y.v || "Local a confirmar")}</small></span>${saleTag(y.s)}</button>`; }).join("")}</div></div>` : ""}
+    ${x.src ? `<p class="note">Fonte: ${esc(x.src)}</p>` : ""}</div>`);
+}
+function openRumor(id) {
+  const r = byId(id); if (!r) return; const on = S.watch.includes(r.id);
+  openSheet(head("Boato") + `<div class="sh-body"><article class="rcard"><div class="hd"><span class="therm th-${r.t}"><svg><use href="#i-fire"/></svg></span><h3>${esc(r.a)}</h3></div>
+    <p class="where">${esc([r.v, r.c].filter(Boolean).join(", ") || "Brasil")} · ${esc(r.dl)}</p><p>${esc(r.n)}</p><div class="meter m-${r.t}"><i></i></div>
+    <div class="ft"><span class="src">${r.src ? "Fonte: " + esc(r.src) : "Fonte em apuração"}</span><button class="watch" data-watch="${r.id}" aria-pressed="${on}">${on ? "Vou ser avisado" : "Avisar se confirmar"}</button></div></article>
+    <p class="fine">Boato não é anúncio. O termômetro mostra o quanto dá pra acreditar.</p></div>`);
+}
+function openAlerts() {
+  const list = alerts();
+  openSheet(head("Alertas") + `<div class="sh-body">${list.map(a => `<button class="al ${S.read.includes(a.id) ? "" : "new"}" ${a.show ? `data-show="${a.show}"` : `data-rumor="${a.rumor}"`}><span class="ic"><svg><use href="#${a.ic}"/></svg></span><span><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span></button>`).join("") || `<p class="empty">Tudo em dia por aqui.</p>`}
+    <p class="fine">No app instalado, estes avisos chegam como notificação no celular.</p></div>`);
+  S.read = [...new Set(S.read.concat(list.map(a => a.id)))]; save(); badge();
+}
+function openCity() {
+  openSheet(head("Sua cidade") + `<div class="sh-body"><p class="sub" style="margin:0 0 12px">A tela inicial destaca os shows da cidade escolhida.</p><div class="citygrid">
+    ${[""].concat(cities).map(c => `<button class="chip" data-city="${esc(c)}" aria-pressed="${S.city === c}">${c ? esc(c) : "Todas as cidades"}</button>`).join("")}</div></div>`);
+}
+const PLANS = [
+  {n:"Grátis", m:0, a:0, f:["Agenda completa e boatos","Alertas de até 3 artistas","Voto no Quero que venha"]},
+  {n:"Fã", m:7.9, a:59.9, best:true, f:["Artistas ilimitados","Aviso no minuto do anúncio","Lembrete de pré-venda com o cartão exigido","Alerta de boato quente"]},
+  {n:"Fã+", m:12.9, a:99.9, f:["Tudo do Fã","Alertas no WhatsApp","Data extra e ingresso devolvido","Alerta antigolpe e revenda oficial"]}
+];
+const brl = v => v.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+function openPlans() {
+  const b = S.bill;
+  openSheet(head("Planos") + `<div class="sh-body"><div class="bill" role="group" aria-label="Cobrança"><button data-bill="mensal" aria-pressed="${b === "mensal"}">Mensal</button><button data-bill="anual" aria-pressed="${b === "anual"}">Anual</button></div>
+    <p class="save">${b === "anual" ? "Anual sai até 37% mais barato" : "Mude para o anual e economize até 37%"}</p>
+    ${PLANS.map(p => `<button class="pl" data-plan="${p.n}" aria-pressed="${S.plan === p.n}"><span class="top2"><h3>${p.n} ${p.best ? `<span class="badge">Mais escolhido</span>` : ""}</h3><span class="pr">${p.m ? brl(b === "anual" ? p.a : p.m) : "R$ 0"}<small>${p.m ? (b === "anual" ? "/ano" : "/mês") : ""}</small></span></span>
+      <p class="per">${p.m ? (b === "anual" ? `Sai a ${brl(p.a / 12)} por mês` : "Cancele quando quiser") : "Pra sempre, sem cartão"}</p><ul>${p.f.map(f => `<li>${f}</li>`).join("")}</ul></button>`).join("")}
+    <p class="fine">Preços de lançamento, em teste. Escolher um plano agora não gera cobrança.</p></div>`);
+}
+$$("[data-open=plans]").forEach(b => b.addEventListener("click", openPlans));
+$("#bell-btn").addEventListener("click", openAlerts);
+$("#city-btn").addEventListener("click", openCity);
+
+/* Delegated actions */
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-star],[data-fol],[data-unf],[data-watch],[data-vote],[data-pref],[data-theme-set],[data-close],[data-city],[data-bill],[data-plan],[data-share],[data-show],[data-rumor]");
+  if (!t) return;
+  const ds = t.dataset;
+  if (ds.star) { e.stopPropagation(); const id = +ds.star; S.saved = S.saved.includes(id) ? S.saved.filter(x => x !== id) : S.saved.concat(id); save(); const on = S.saved.includes(id);
+    $$(`[data-star="${id}"]`).forEach(b => { b.setAttribute("aria-pressed", String(on)); if (b.classList.contains("btn")) b.textContent = on ? "Salvo" : "Salvar"; }); toast(on ? "Show salvo" : "Removido dos salvos"); if ($("#f-mine").value === "sav") renderAgenda(); return; }
+  if (ds.fol !== undefined) { if (isFol(ds.fol)) { S.follows = S.follows.filter(f => norm(f) !== norm(ds.fol)); save(); renderAll(); t.textContent = "Seguir artista"; toast(`Deixou de seguir ${ds.fol}`); } else { const before = S.follows.length; follow(ds.fol); if (S.follows.length > before) t.textContent = "Seguindo"; } return; }
+  if (ds.unf) { S.follows = S.follows.filter(f => f !== ds.unf); save(); renderAll(); return; }
+  if (ds.watch) { const id = +ds.watch; S.watch = S.watch.includes(id) ? S.watch.filter(x => x !== id) : S.watch.concat(id); save(); const on = S.watch.includes(id);
+    $$(`[data-watch="${id}"]`).forEach(b => { b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Vou ser avisado" : "Avisar se confirmar"; }); toast(on ? "Você será avisado se confirmar" : "Aviso desligado"); return; }
+  if (ds.vote) { const k = norm(ds.vote); S.votes = S.votes.includes(k) ? S.votes.filter(x => x !== k) : S.votes.concat(k); save(); renderVotes(); return; }
+  if (ds.pref) { if (ds.pref === "whats" && S.plan !== "Fã+") { toast("Alertas no WhatsApp são do plano Fã+"); return openPlans(); } S.prefs[ds.pref] = !S.prefs[ds.pref]; save(); t.setAttribute("aria-checked", String(S.prefs[ds.pref])); return; }
+  if (ds.themeSet !== undefined) { S.theme = ds.themeSet; save(); applyTheme(); renderProfile(); return; }
+  if (ds.close !== undefined) { closeSheet(); return; }
+  if (ds.city !== undefined) { S.city = ds.city; save(); closeSheet(); renderHome(); toast(S.city ? `Destaques de ${S.city}` : "Mostrando todas as cidades"); return; }
+  if (ds.bill) { S.bill = ds.bill; save(); openPlans(); return; }
+  if (ds.plan) { S.plan = ds.plan; if (S.plan === "Grátis" && S.follows.length > 3) S.follows = S.follows.slice(0, 3); if (S.plan !== "Fã+") S.prefs.whats = false; save(); renderAll(); openPlans(); toast(`Plano ${S.plan} escolhido (sem cobrança, em teste)`); return; }
+  if (ds.share) { const x = byId(+ds.share); const txt = `${x.a} no Brasil: ${longDate(x.d)}, ${where(x)}.${x.tp ? " Ingressos na " + x.tp + "." : ""} Vi no Pago Pra Ver.`;
+    const ok = () => $("#copied").textContent = "Copiado! É só colar na conversa.";
+    try { navigator.clipboard.writeText(txt).then(ok, () => $("#copied").textContent = txt); } catch (err) { $("#copied").textContent = txt; } return; }
+  if (ds.show) { e.preventDefault(); const id = +ds.show; openShow(id); return; }
+  if (ds.rumor) { openRumor(+ds.rumor); return; }
+});
+document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".row[role=button]")) { e.preventDefault(); openShow(+e.target.dataset.show); } });
+
+function renderAll() { renderHome(); renderAgenda(); renderRumors(); renderVotes(); renderProfile(); badge(); }
+renderAll();
+go(location.hash.slice(1) || "inicio", false);
+}
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
+}
+</script>
+</body>
+</html>
