@@ -4,7 +4,11 @@ App de alertas de shows internacionais no Brasil: agenda com filtros, contagem r
 
 É um app web instalável (PWA): funciona no navegador e pode ser adicionado à tela inicial do celular.
 
-## Publicar no GitHub Pages
+## Publicar
+
+O app é publicado pela Cloudflare (arquivo `wrangler.jsonc`), no domínio pagopravershows.com.br. Os arquivos do site ficam em `public/`.
+
+### Alternativa: GitHub Pages
 
 1. Suba estes arquivos na raiz do repositório.
 2. No GitHub, vá em **Settings → Pages**.
@@ -20,10 +24,11 @@ App de alertas de shows internacionais no Brasil: agenda com filtros, contagem r
 
 | Arquivo | Para que serve |
 |---|---|
-| `index.html` | O app inteiro (telas, estilo, dados e lógica) |
-| `manifest.webmanifest` | Nome, cores e ícones para instalar no celular |
-| `sw.js` | Guarda o app no aparelho para abrir rápido e sem internet |
-| `icons/` | Ícones do app |
+| `public/index.html` | O app inteiro (telas, estilo, dados e lógica) |
+| `public/manifest.webmanifest` | Nome, cores e ícones para instalar no celular |
+| `public/sw.js` | Guarda o app no aparelho para abrir rápido e sem internet |
+| `public/icons/` | Ícones do app |
+| `wrangler.jsonc` | Configuração da Cloudflare |
 
 ## Atualizar a agenda
 
