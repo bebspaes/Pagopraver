@@ -168,6 +168,7 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
     <div class="sec-h"><h2 id="near-h">Próximos shows</h2><a class="link" href="#agenda">Agenda <svg><use href="#i-chev"/></svg></a></div>
     <div class="hrow" id="near-row"></div>
   </div>
+  <div class="sec" id="home-ad"></div>
   <div class="sec">
     <div class="sec-h"><h2>Boatos quentes</h2><a class="link" href="#boatos">Todos <svg><use href="#i-chev"/></svg></a></div>
     <div class="hot" id="hot-list"></div>
@@ -340,7 +341,7 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
       <button class="chip" data-theme-set="dark" aria-pressed="false">Escuro</button>
     </div>
   </div>
-  <p class="note">Agenda e boatos de 14 de dezembro de 2026. O Pago Pra Ver não vende ingressos: indica a bilheteria oficial de cada show.</p>
+  <p class="note">Agenda e boatos de 14 de dezembro de 2026. O Pago Pra Ver não vende ingressos: indica a bilheteria oficial de cada show. Alguns links são de afiliado e podem gerar comissão, sem custo extra para você. <a href="privacidade.html">Política de Privacidade</a></p>
 </section>
 </main>
 
@@ -409,8 +410,52 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (min-width:900px){.toast{bottom:24px}}
 </style>
+
+<style>
+/* Anúncio, instalação, cookies, produtos */
+.ad{display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px 12px 12px 14px;background:color-mix(in srgb,var(--y) 22%,var(--card));border:1.5px dashed color-mix(in srgb,var(--ink) 18%,transparent);text-align:left;width:100%}
+.adw .lbl{position:absolute;top:-9px;left:12px;font-size:.66rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--bg);color:var(--mut);padding:1px 6px;border-radius:6px}
+.adw{position:relative;margin:10px 0 4px}
+.ad .ic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--ink);color:var(--y);display:grid;place-items:center}
+.ad .ic svg{width:24px;height:24px}
+.ad .tx{flex:1;display:grid;gap:2px}
+.ad b{font-weight:800;line-height:1.2}
+.ad small{color:var(--mut);font-size:.84rem}
+.ad .go{flex:none;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 14px;font-weight:800;font-size:.85rem;min-height:40px;display:inline-flex;align-items:center;text-decoration:none}
+.adsense{min-height:100px;border-radius:16px;overflow:hidden}
+.bar{position:fixed;left:12px;right:12px;bottom:calc(var(--nav) + 10px + env(safe-area-inset-bottom));z-index:40;background:var(--ink);color:var(--bg);border-radius:18px;padding:14px;display:none;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.3);max-width:560px;margin:0 auto}
+.bar.on{display:grid}
+.bar p{margin:0;font-size:.9rem}
+.bar a{color:var(--y)}
+.bar .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar .btn{min-height:42px;padding:9px 16px}
+.bar .x{margin-left:auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--bg);opacity:.75}
+.bar .x svg{width:18px;height:18px}
+.bar .hd{display:flex;align-items:center;gap:12px}
+.bar .hd svg.lg{width:54px;height:32px;flex:none;--notch:var(--ink)}
+.bar .hd b{display:block;font-weight:800}
+.ios-steps{font-size:.88rem;opacity:.9}
+@media (min-width:900px){.bar{left:auto;right:24px;bottom:24px;width:420px}}
+.prods{display:grid;grid-auto-flow:column;grid-auto-columns:150px;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.prods::-webkit-scrollbar{display:none}
+.prod{background:var(--card);border-radius:14px;padding:12px;display:grid;gap:6px;text-decoration:none}
+.prod b{font-weight:800;font-size:.92rem;line-height:1.2}
+.prod small{color:var(--mut);font-size:.78rem}
+.prod span{font-weight:800;font-size:.82rem;color:var(--blue)}
+.aff-note{color:var(--mut);font-size:.76rem;margin:6px 0 0}
+</style>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1"></div>
+
+<div class="bar" id="cookie-bar" role="dialog" aria-label="Aviso de cookies">
+  <p>Usamos o armazenamento do seu aparelho para guardar suas preferências. Com sua permissão, também usamos cookies para mostrar anúncios. <a href="privacidade.html">Política de Privacidade</a></p>
+  <div class="row2"><button class="btn btn-y" id="ck-all" type="button">Aceitar</button><button class="btn btn-o" id="ck-min" type="button" style="color:var(--ink)">Só o essencial</button></div>
+</div>
+<div class="bar" id="install-bar" role="dialog" aria-label="Instalar o app">
+  <div class="hd"><svg class="lg" aria-hidden="true"><use href="#logo"/></svg><span><b>Instale o Pago Pra Ver</b><span id="inst-sub" style="font-size:.88rem;opacity:.85">Abra direto da tela inicial e receba os avisos.</span></span>
+    <button class="x" id="inst-x" type="button" aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+  <div class="row2" id="inst-actions"><button class="btn btn-y" id="inst-go" type="button">Instalar app</button></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -533,8 +578,10 @@ function renderAgenda() {
     && (!fm || (fm === "seg" ? isFol(x.a) : S.saved.includes(x.id))));
   $("#count").textContent = `${list.length} ${list.length === 1 ? "show" : "shows"}`;
   if (!list.length) { $("#agenda-list").innerHTML = `<p class="empty">Nada por aqui com esses filtros.${fm === "seg" ? " Siga artistas no Perfil." : ""}</p>`; return; }
-  let html = "", last = "";
+  let html = "", last = "", n = 0;
   list.slice(0, LIMIT).forEach(x => {
+    if (n && n % 8 === 0 && showAds()) html += adCard(n / 8);
+    n++;
     const d = pd(x.d), m = MESL[d.getMonth()] + " " + d.getFullYear();
     if (m !== last) { if (last) html += "</div>"; html += `<h2 class="month">${m}</h2><div class="rows">`; last = m; }
     html += `<div class="row" role="button" tabindex="0" data-show="${x.id}"><span class="date"><b>${d.getDate()}</b><small>${SEM[d.getDay()]}</small></span>
@@ -544,6 +591,7 @@ function renderAgenda() {
   html += "</div>";
   if (list.length > LIMIT) html += `<button class="btn btn-o more" id="more">Mostrar mais ${list.length - LIMIT}</button>`;
   $("#agenda-list").innerHTML = html;
+  if (typeof fillAdsense === "function") fillAdsense();
 }
 ["#q","#f-city","#f-genre","#f-type","#f-sale","#f-mine"].forEach(s => $(s).addEventListener("input", () => { LIMIT = 40; renderAgenda(); }));
 $("#agenda-list").addEventListener("click", e => { if (e.target.closest("#more")) { LIMIT += 40; renderAgenda(); } });
@@ -656,6 +704,7 @@ function openShow(id) {
     </div>
     <p class="copied" id="copied" role="status"></p>
     ${others.length ? `<div class="other"><h3>Outras datas de ${esc(x.a)}</h3><div class="rows">${others.map(y => { const dd = pd(y.d); return `<button class="row" data-show="${y.id}"><span class="date"><b>${dd.getDate()}</b><small>${MES[dd.getMonth()]}</small></span><span class="tx"><b>${esc(y.c)}</b><small>${esc(y.v || "Local a confirmar")}</small></span>${saleTag(y.s)}</button>`; }).join("")}</div></div>` : ""}
+    ${prodBlock()}
     ${x.src ? `<p class="note">Fonte: ${esc(x.src)}</p>` : ""}</div>`);
 }
 function openRumor(id) {
@@ -676,9 +725,9 @@ function openCity() {
     ${[""].concat(cities).map(c => `<button class="chip" data-city="${esc(c)}" aria-pressed="${S.city === c}">${c ? esc(c) : "Todas as cidades"}</button>`).join("")}</div></div>`);
 }
 const PLANS = [
-  {n:"Grátis", m:0, a:0, f:["Agenda completa e boatos","Alertas de até 3 artistas","Voto no Quero que venha"]},
-  {n:"Fã", m:7.9, a:59.9, best:true, f:["Artistas ilimitados","Aviso no minuto do anúncio","Lembrete de pré-venda com o cartão exigido","Alerta de boato quente"]},
-  {n:"Fã+", m:12.9, a:99.9, f:["Tudo do Fã","Alertas no WhatsApp","Data extra e ingresso devolvido","Alerta antigolpe e revenda oficial"]}
+  {n:"Grátis", m:0, a:0, f:["Agenda completa e boatos","Com anúncios","Alertas de até 3 artistas","Voto no Quero que venha"]},
+  {n:"Fã", m:7.9, a:59.9, best:true, f:["Sem anúncios","Artistas ilimitados","Aviso no minuto do anúncio","Lembrete de pré-venda com o cartão exigido","Alerta de boato quente"]},
+  {n:"Fã+", m:12.9, a:99.9, f:["Tudo do Fã, sem anúncios","Alertas no WhatsApp","Data extra e ingresso devolvido","Alerta antigolpe e revenda oficial"]}
 ];
 const brl = v => v.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
 function openPlans() {
@@ -710,7 +759,7 @@ document.addEventListener("click", e => {
   if (ds.close !== undefined) { closeSheet(); return; }
   if (ds.city !== undefined) { S.city = ds.city; save(); closeSheet(); renderHome(); toast(S.city ? `Destaques de ${S.city}` : "Mostrando todas as cidades"); return; }
   if (ds.bill) { S.bill = ds.bill; save(); openPlans(); return; }
-  if (ds.plan) { S.plan = ds.plan; if (S.plan === "Grátis" && S.follows.length > 3) S.follows = S.follows.slice(0, 3); if (S.plan !== "Fã+") S.prefs.whats = false; save(); renderAll(); openPlans(); toast(`Plano ${S.plan} escolhido (sem cobrança, em teste)`); return; }
+  if (ds.plan) { S.plan = ds.plan; setTimeout(fillAdsense, 50); if (S.plan === "Grátis" && S.follows.length > 3) S.follows = S.follows.slice(0, 3); if (S.plan !== "Fã+") S.prefs.whats = false; save(); renderAll(); openPlans(); toast(`Plano ${S.plan} escolhido (sem cobrança, em teste)`); return; }
   if (ds.share) { const x = byId(+ds.share); const txt = `${x.a} no Brasil: ${longDate(x.d)}, ${where(x)}.${x.tp ? " Ingressos na " + x.tp + "." : ""} Vi no Pago Pra Ver.`;
     const ok = () => $("#copied").textContent = "Copiado! É só colar na conversa.";
     try { navigator.clipboard.writeText(txt).then(ok, () => $("#copied").textContent = txt); } catch (err) { $("#copied").textContent = txt; } return; }
@@ -719,7 +768,98 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".row[role=button]")) { e.preventDefault(); openShow(+e.target.dataset.show); } });
 
-function renderAll() { renderHome(); renderAgenda(); renderRumors(); renderVotes(); renderProfile(); badge(); }
+
+/* ===== Monetização: anúncios, produtos, instalação, cookies ===== */
+// Preencha ADSENSE_CLIENT (ex.: "ca-pub-1234567890") e ADSENSE_SLOT quando o AdSense aprovar o site.
+const ADSENSE_CLIENT = "";
+const ADSENSE_SLOT = "";
+// Produtos de afiliado da seção "Leve para o show". Só aparecem os que tiverem link (u).
+const PRODUTOS = [
+  {n:"Capa de chuva", d:"Show ao ar livre não espera o tempo", u:""},
+  {n:"Power bank", d:"Bateria para filmar e voltar pra casa", u:""},
+  {n:"Pochete antifurto", d:"Celular e documento junto ao corpo", u:""},
+  {n:"Protetor auricular", d:"Som alto sem zumbido no dia seguinte", u:""},
+  {n:"Garrafa dobrável", d:"Muitos estádios liberam vazia", u:""},
+  {n:"Tênis confortável", d:"Horas em pé na pista", u:""}
+];
+const prodsOn = () => PRODUTOS.filter(p => /^https:\/\//.test(p.u));
+function prodBlock() {
+  const ps = prodsOn(); if (!ps.length) return "";
+  return `<div class="other"><h3>Leve para o show</h3><div class="prods">${ps.map(p => `<a class="prod" href="${esc(p.u)}" target="_blank" rel="noopener sponsored"><b>${esc(p.n)}</b><small>${esc(p.d)}</small><span>Ver oferta</span></a>`).join("")}</div><p class="aff-note">Links de afiliado: podemos ganhar comissão, sem custo extra para você.</p></div>`;
+}
+const showAds = () => S.plan === "Grátis";
+function houseAds() {
+  const a = [
+    {ic:"i-bell", t:"Sem anúncios e com aviso de pré-venda", s:"Plano Fã por R$ 4,99 por mês no anual", cta:"Ver planos", act:"plans"}
+  ];
+  if (!isStandalone()) a.push({ic:"i-home", t:"Instale o Pago Pra Ver", s:"Abra direto da tela inicial, como um app", cta:"Instalar", act:"install"});
+  prodsOn().slice(0, 3).forEach(p => a.push({ic:"i-star", t:p.n + " para o show", s:p.d, cta:"Ver oferta", url:p.u}));
+  return a;
+}
+function adCard(i) {
+  if (ADSENSE_CLIENT && S.consent === "all") return `<div class="adw"><span class="lbl ad-l" style="position:static;display:inline-block;margin-bottom:4px">Publicidade</span><ins class="adsbygoogle adsense" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT}" data-ad-format="fluid" data-full-width-responsive="true"></ins></div>`;
+  const list = houseAds(), a = list[(i || 0) % list.length];
+  const go = a.url ? `<a class="go" href="${esc(a.url)}" target="_blank" rel="noopener sponsored">${a.cta}</a>` : `<button class="go" type="button" data-adact="${a.act}">${a.cta}</button>`;
+  return `<div class="adw"><span class="lbl">Anúncio</span><div class="ad"><span class="ic"><svg><use href="#${a.ic}"/></svg></span><span class="tx"><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span>${go}</div></div>`;
+}
+function fillAdsense() {
+  if (!ADSENSE_CLIENT || S.consent !== "all") return;
+  if (!fillAdsense.loaded) {
+    fillAdsense.loaded = true;
+    const sc = document.createElement("script"); sc.async = true; sc.crossOrigin = "anonymous";
+    sc.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + ADSENSE_CLIENT;
+    document.head.appendChild(sc);
+  }
+  document.querySelectorAll("ins.adsbygoogle:not([data-adsbygoogle-status])").forEach(() => { try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {} });
+}
+function renderAds() {
+  $("#home-ad").innerHTML = showAds() ? adCard(0) : "";
+  fillAdsense();
+}
+
+/* Instalação */
+let deferredInstall = null;
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function showInstall() {
+  if (isStandalone() || S.instDismissed || !S.consent) return;
+  const bar = $("#install-bar");
+  if (deferredInstall) { bar.classList.add("on"); return; }
+  if (isIOS) {
+    $("#inst-sub").textContent = "No iPhone: toque em Compartilhar e depois em Adicionar à Tela de Início.";
+    $("#inst-actions").innerHTML = `<span class="ios-steps">Leva 5 segundos e o ícone fica na sua tela.</span>`;
+    bar.classList.add("on");
+  }
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; renderAds(); renderAgenda(); showInstall(); });
+window.addEventListener("appinstalled", () => { deferredInstall = null; $("#install-bar").classList.remove("on"); toast("App instalado!"); renderAll(); });
+async function doInstall() {
+  if (deferredInstall) {
+    deferredInstall.prompt();
+    try { await deferredInstall.userChoice; } catch (e) {}
+    deferredInstall = null; $("#install-bar").classList.remove("on");
+  } else if (isIOS) {
+    S.instDismissed = false; save(); showInstall();
+  } else {
+    toast("No menu ⋮ do navegador, toque em Instalar app");
+  }
+}
+$("#inst-go").addEventListener("click", doInstall);
+$("#inst-x").addEventListener("click", () => { S.instDismissed = true; save(); $("#install-bar").classList.remove("on"); });
+
+/* Cookies (LGPD) */
+function setConsent(v) { S.consent = v; save(); $("#cookie-bar").classList.remove("on"); renderAds(); renderAgenda(); setTimeout(showInstall, 600); }
+$("#ck-all").addEventListener("click", () => setConsent("all"));
+$("#ck-min").addEventListener("click", () => setConsent("min"));
+if (!S.consent) $("#cookie-bar").classList.add("on"); else setTimeout(showInstall, 1500);
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-adact]"); if (!b) return;
+  if (b.dataset.adact === "plans") openPlans();
+  if (b.dataset.adact === "install") doInstall();
+});
+
+function renderAll() { renderHome(); renderAgenda(); renderRumors(); renderVotes(); renderProfile(); renderAds(); badge(); }
 renderAll();
 go(location.hash.slice(1) || "inicio", false);
 }

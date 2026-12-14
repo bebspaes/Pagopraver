@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de Privacidade · Pago Pra Ver</title>
+<meta name="theme-color" content="#ffd60a">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f0,#0e0e10);--ink:light-dark(#121212,#f4f4f1);--mut:light-dark(#5d5d63,#a5a5ad);--card:light-dark(#fff,#19191d)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Archivo",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+header{background:#ffd60a;color:#121212;padding:16px}
+header a{font-weight:800;text-decoration:none;color:#121212}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-stretch:118%;font-weight:900;line-height:1.1;font-size:2rem;margin:8px 0 4px}
+h2{font-stretch:112%;font-weight:900;font-size:1.2rem;margin:28px 0 6px}
+p,li{color:var(--ink)}
+.mut{color:var(--mut);font-size:.9rem}
+a{color:inherit}
+</style>
+</head>
+<body>
+<header><a href="./">← Voltar ao Pago Pra Ver</a></header>
+<main>
+<h1>Política de Privacidade</h1>
+<p class="mut">Atualizada em 14 de dezembro de 2026.</p>
+
+<p>O Pago Pra Ver é um site e app de alertas de shows internacionais no Brasil. Esta página explica, de forma simples, quais dados usamos e por quê, de acordo com a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).</p>
+
+<h2>O que fica guardado no seu aparelho</h2>
+<p>Artistas que você segue, shows salvos, votos, cidade escolhida, tema e plano ficam guardados <b>só no seu navegador</b> (armazenamento local). Não pedimos nome, e-mail nem senha para usar o app, e esses dados não são enviados para nós. Você pode apagá-los a qualquer momento limpando os dados do site no seu navegador.</p>
+
+<h2>Anúncios</h2>
+<p>Na versão gratuita, o app pode mostrar anúncios. Quando houver anúncios de terceiros, como os do Google AdSense, eles só são carregados se você tocar em <b>Aceitar</b> no aviso de cookies. Nesse caso, o Google e seus parceiros podem usar cookies para mostrar anúncios e medir resultados. Saiba mais em <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">policies.google.com/technologies/ads</a>. Se você escolher <b>Só o essencial</b>, nenhum cookie de anúncio é usado.</p>
+
+<h2>Links de afiliado</h2>
+<p>Alguns links, como os de hotéis e produtos, são de afiliado: se você comprar ou reservar depois de clicar, podemos receber uma comissão, sem custo extra para você. Ao sair do Pago Pra Ver, vale a política de privacidade do site de destino.</p>
+
+<h2>Dados de uso do site</h2>
+<p>Nossa hospedagem (Cloudflare) registra dados técnicos de acesso, como endereço IP e tipo de navegador, por motivos de segurança e funcionamento, por tempo limitado.</p>
+
+<h2>Planos pagos</h2>
+<p>Os planos ainda estão em teste e nenhuma cobrança é feita. Quando a cobrança começar, esta política será atualizada antes, explicando quais dados de pagamento são usados e por quem.</p>
+
+<h2>Seus direitos</h2>
+<p>Pela LGPD, você pode pedir acesso, correção ou exclusão de dados pessoais que tenhamos sobre você, além de revogar o consentimento dos cookies de anúncio a qualquer momento.</p>
+
+<h2>Mudar sua escolha de cookies</h2>
+<p><button id="reset" style="font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 16px;background:#ffd60a;color:#121212;cursor:pointer">Rever minha escolha de cookies</button></p>
+<p class="mut" id="reset-msg" role="status"></p>
+
+<h2>Contato</h2>
+<p>Pago Pra Ver · pagopravershows.com.br</p>
+</main>
+<script>
+{
+  document.getElementById("reset").addEventListener("click", () => {
+    try { const k = "ppv-app-v1"; const s = JSON.parse(localStorage.getItem(k) || "{}"); delete s.consent; localStorage.setItem(k, JSON.stringify(s)); } catch (e) {}
+    document.getElementById("reset-msg").textContent = "Pronto. O aviso de cookies vai aparecer de novo quando você voltar ao app.";
+  });
+}
+</script>
+</body>
+</html>
