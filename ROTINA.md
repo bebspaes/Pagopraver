@@ -4,11 +4,11 @@ Passo a passo para atualizar shows internacionais e boatos no Pago Pra Ver uma v
 
 ## O que é a agenda
 
-- Os itens ficam numa linha só do `index.html`: `const DATA = [...]`. Não edite essa linha à mão; use `ferramentas/agenda.py`.
+- Os itens ficam numa linha só do `public/index.html`: `const DATA = [...]`. Não edite essa linha à mão; use `ferramentas/agenda.py`.
 - Campos de cada item: `id`, `a` artista, `e` evento ou turnê, `g` gênero, `st` (`confirmado` ou `boato`), `d` data AAAA-MM-DD, `dl` texto da data (obrigatório em boato), `c` cidade, `uf`, `v` local, `vt` tipo de local (`estadio`, `arena`, `casa_de_show`, `festival`, `outro`), `p` preço, `s` venda (`a_venda`, `em_breve`, `esgotado`, `sem_venda`, `desconhecido`), `ns` início da próxima venda AAAA-MM-DDTHH:MM no horário de Brasília, `nl` nome dessa venda, `tp` bilheteria, `n` nota curta, `src` fonte (só o domínio, sem link), `t` termômetro do boato (`quente`, `morno`, `frio`).
 - Gêneros aceitos: Rock, Metal, Pop, Latino, Eletrônica, Hip hop, R&B/Soul, Indie, Folk, K-pop, Variados.
 - Um show por cidade e data. Festival: um item por artista internacional anunciado.
-- O site é publicado do branch `main` pelo GitHub Pages. Nunca faça commit nem merge no `main`: toda atualização vai num pull request.
+- O site é publicado pela Cloudflare a partir do branch `main` (pasta `public/`). Nunca faça commit nem merge no `main`: toda atualização vai num pull request.
 
 ## Fontes
 
@@ -59,7 +59,7 @@ Boatos (sem anúncio oficial):
    python3 ferramentas/agenda.py aplicar atualizacoes/AAAA-MM-DD.json --data AAAA-MM-DD
    python3 ferramentas/agenda.py conferir
    ```
-   O script valida tudo antes de gravar, atualiza a frase "Agenda e boatos de ..." e sobe a versão do cache no `sw.js`. Se ele apontar erro, corrija o JSON e rode de novo a partir de um `git checkout index.html sw.js`.
-7. Confira a sintaxe do app: extraia os blocos `<script>` do `index.html` e rode `node --check` em cada um.
+   O script valida tudo antes de gravar, atualiza a frase "Agenda e boatos de ..." e sobe a versão do cache no `public/sw.js`. Se ele apontar erro, corrija o JSON e rode de novo a partir de um `git checkout public/index.html public/sw.js`.
+7. Confira a sintaxe do app: extraia os blocos `<script>` do `public/index.html` e rode `node --check` em cada um.
 8. Se nada mudou, não abra pull request; só avise que não houve novidade.
 9. Faça o commit (`Agenda de AAAA-MM-DD: N novos, N atualizados, N boatos`), envie o branch e abra um pull request para `main` com uma lista curta: o que entrou, o que mudou, o que saiu, e a fonte de cada item. O dono do repositório revisa e faz o merge.

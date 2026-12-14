@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ferramenta da agenda do Pago Pra Ver.
 
-Os shows e boatos ficam na linha `const DATA = [...]` do index.html.
+Os shows e boatos ficam na linha `const DATA = [...]` do public/index.html.
 Este script lê essa lista, aplica as mudanças do dia descritas num arquivo
 JSON, confere tudo e grava de volta no mesmo formato.
 
@@ -26,7 +26,7 @@ Regras que o script garante:
   continua ligado ao show), muda "st" para "confirmado" e tira o termômetro "t".
 - Shows confirmados com data anterior ao dia da atualização são retirados.
 - A frase "Agenda e boatos de ..." do app passa a mostrar o dia da atualização.
-- A versão do cache em sw.js sobe um número, para os celulares baixarem a agenda nova.
+- A versão do cache em public/sw.js sobe um número, para os celulares baixarem a agenda nova.
 """
 import datetime as dt
 import json
@@ -35,8 +35,8 @@ import re
 import sys
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-INDEX = RAIZ / "index.html"
-SW = RAIZ / "sw.js"
+INDEX = RAIZ / "public" / "index.html"
+SW = RAIZ / "public" / "sw.js"
 PREFIXO = "const DATA = "
 
 CAMPOS = ["id", "a", "e", "g", "st", "d", "dl", "c", "uf", "v", "vt", "p", "s", "ns", "nl", "tp", "n", "src"]

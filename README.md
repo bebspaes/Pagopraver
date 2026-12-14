@@ -32,9 +32,9 @@ O app é publicado pela Cloudflare (arquivo `wrangler.jsonc`), no domínio pagop
 
 ## Atualizar a agenda
 
-Os shows e boatos ficam na constante `DATA` dentro do `index.html`. Cada show tem artista (`a`), evento (`e`), gênero (`g`), data (`d`), cidade (`c`), local (`v`), preço (`p`), situação da venda (`s`) e bilheteria (`tp`).
+Os shows e boatos ficam na constante `DATA` dentro do `public/index.html`. Cada show tem artista (`a`), evento (`e`), gênero (`g`), data (`d`), cidade (`c`), local (`v`), preço (`p`), situação da venda (`s`) e bilheteria (`tp`).
 
-A atualização diária segue o passo a passo do [ROTINA.md](ROTINA.md) e usa `ferramentas/agenda.py`, que valida os dados, atualiza a data mostrada no app e sobe a versão do cache no `sw.js` para os celulares baixarem a agenda nova. Cada dia fica registrado em `atualizacoes/`.
+A atualização diária segue o passo a passo do [ROTINA.md](ROTINA.md) e usa `ferramentas/agenda.py`, que valida os dados, atualiza a data mostrada no app e sobe a versão do cache no `public/sw.js` para os celulares baixarem a agenda nova. Cada dia fica registrado em `atualizacoes/`.
 
 ## Limites desta versão
 
