@@ -23,6 +23,7 @@
 --notch:var(--bg);--r:18px;--nav:68px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Archivo",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.disp{font-stretch:118%;font-weight:900;letter-spacing:-.01em;line-height:1.05;margin:0}
 button,input,select{font:inherit;color:inherit}
@@ -88,10 +89,10 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.9rem;min-height:40px;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.tag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 9px;font-size:.74rem;font-weight:800;white-space:nowrap}
+.tag{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 10px;font-size:.76rem;font-weight:800;line-height:1.2;white-space:nowrap;width:max-content;max-width:100%}
 .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .t-venda{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
-.t-breve{color:#fff;background:var(--pink)}.t-breve::before{background:#fff}
+.t-breve{color:#fff;background:#e0115f}.t-breve::before{background:#fff}
 .t-esg{color:var(--mut);background:var(--card2)}
 .t-sem,.t-desc{color:var(--mut);background:var(--card2)}
 .empty{color:var(--mut);text-align:center;padding:36px 12px;border:1.5px dashed var(--line);border-radius:var(--r)}
