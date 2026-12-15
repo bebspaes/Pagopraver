@@ -183,6 +183,10 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
   </div>
   <div class="sec" id="home-ad"></div>
   <div class="sec">
+    <div class="sec-h"><h2>Guias para o show</h2><a class="link" href="/guias/">Todos <svg><use href="#i-chev"/></svg></a></div>
+    <div class="hrow" id="guide-row"></div>
+  </div>
+  <div class="sec">
     <div class="sec-h"><h2>Boatos quentes</h2><a class="link" href="#boatos">Todos <svg><use href="#i-chev"/></svg></a></div>
     <div class="hot" id="hot-list"></div>
   </div>
@@ -480,6 +484,19 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 .dots i{width:7px;height:7px;border-radius:4px;background:var(--line);transition:width .25s,background .25s}
 .dots i.on{width:20px;background:var(--ink)}
 </style>
+
+<style>
+.guide-link{display:flex;align-items:center;gap:12px;margin-top:14px;background:color-mix(in srgb,var(--y) 25%,var(--card));border-radius:16px;padding:14px 16px;text-decoration:none}
+.guide-link span{flex:1;display:grid}
+.guide-link b{font-weight:800}
+.guide-link small{color:var(--mut);font-size:.85rem}
+.guide-link svg{width:20px;height:20px}
+.gcard{scroll-snap-align:start;display:grid;gap:6px;align-content:start;background:var(--ink);color:var(--bg);border-radius:16px;padding:14px;text-decoration:none;min-height:120px;width:200px}
+.gcard small{color:var(--y);font-weight:800;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
+.gcard b{font-stretch:118%;font-weight:900;font-size:1.1rem;line-height:1.15}
+.gcard span{font-size:.82rem;opacity:.75}
+#guide-row{grid-auto-columns:200px}
+</style>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1"></div>
 
@@ -733,6 +750,7 @@ function openShow(id) {
     </div>
     ${x.n ? `<p class="dt-note">${esc(x.n)}</p>` : ""}
     ${officialBlock(md)}
+    ${GUIAS[x.v] ? `<a class="guide-link" href="/guias/${GUIAS[x.v]}.html"><span><b>Guia do ${esc(x.v)}</b><small>Como chegar, voltar e onde ficar</small></span><svg><use href="#i-chev"/></svg></a>` : ""}
     <div class="acts">
       <a class="btn btn-y wide" href="${buy}" target="_blank" rel="noopener">Onde comprar${x.tp ? " · " + esc(x.tp) : ""}</a>
       <button class="btn btn-k" data-fol="${esc(x.a)}">${fol ? "Seguindo" : "Seguir artista"}</button>
@@ -796,7 +814,7 @@ document.addEventListener("click", e => {
   if (ds.pref) { if (ds.pref === "whats" && S.plan !== "Fã+") { toast("Alertas no WhatsApp são do plano Fã+"); return openPlans(); } S.prefs[ds.pref] = !S.prefs[ds.pref]; save(); t.setAttribute("aria-checked", String(S.prefs[ds.pref])); return; }
   if (ds.themeSet !== undefined) { S.theme = ds.themeSet; save(); applyTheme(); renderProfile(); return; }
   if (ds.close !== undefined) { closeSheet(); return; }
-  if (ds.city !== undefined) { S.city = ds.city; save(); closeSheet(); renderHome(); toast(S.city ? `Destaques de ${S.city}` : "Mostrando todas as cidades"); return; }
+  if (ds.city !== undefined) { S.city = ds.city; save(); closeSheet(); renderHome(); renderGuides(); toast(S.city ? `Destaques de ${S.city}` : "Mostrando todas as cidades"); return; }
   if (ds.bill) { S.bill = ds.bill; save(); openPlans(); return; }
   if (ds.plan) { S.plan = ds.plan; setTimeout(fillAdsense, 50); if (S.plan === "Grátis" && S.follows.length > 3) S.follows = S.follows.slice(0, 3); if (S.plan !== "Fã+") S.prefs.whats = false; save(); renderAll(); openPlans(); toast(`Plano ${S.plan} escolhido (sem cobrança, em teste)`); return; }
   if (ds.share) { const x = byId(+ds.share); const txt = `${x.a} no Brasil: ${longDate(x.d)}, ${where(x)}.${x.tp ? " Ingressos na " + x.tp + "." : ""} Vi no Pago Pra Ver.`;
@@ -976,7 +994,17 @@ function carousel(el, dotsEl, every) {
 carousel($("#sale-rail"), $("#sale-dots"), 5000);
 carousel($("#near-row"), $("#near-dots"), 3500);
 
-function renderAll() { renderHome(); renderAgenda(); renderRumors(); renderVotes(); renderProfile(); renderAds(); badge(); }
+
+/* Guias de locais */
+const GUIAS = {"Autódromo de Interlagos": "autodromo-de-interlagos", "Nubank Parque": "nubank-parque", "Arena da Baixada": "arena-da-baixada", "Memorial da América Latina": "memorial-da-america-latina", "MorumBIS": "morumbis", "Qualistage": "qualistage"};
+const GUIA_CIDADE = {"Autódromo de Interlagos": "São Paulo", "Nubank Parque": "São Paulo", "Arena da Baixada": "Curitiba", "Memorial da América Latina": "São Paulo", "MorumBIS": "São Paulo", "Qualistage": "Rio de Janeiro"};
+function renderGuides() {
+  const c = S.city;
+  const vs = Object.keys(GUIAS).sort((a, b) => (GUIA_CIDADE[b] === c) - (GUIA_CIDADE[a] === c));
+  $("#guide-row").innerHTML = vs.map(v => `<a class="gcard" href="/guias/${GUIAS[v]}.html"><small>${esc(GUIA_CIDADE[v])}</small><b>${esc(v)}</b><span>Como chegar e onde ficar</span></a>`).join("");
+}
+
+function renderAll() { renderGuides(); renderHome(); renderAgenda(); renderRumors(); renderVotes(); renderProfile(); renderAds(); badge(); }
 renderAll();
 go(location.hash.slice(1) || "inicio", false);
 }
