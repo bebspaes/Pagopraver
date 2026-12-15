@@ -41,3 +41,27 @@ A atualização diária segue o passo a passo do [ROTINA.md](ROTINA.md) e usa `f
 - A agenda é atualizada por pull request; só entra no ar depois do merge no `main`.
 - Votos, artistas seguidos e plano ficam salvos só no aparelho de cada pessoa.
 - Os alertas aparecem dentro do app; notificações no celular precisam de um servidor.
+
+## Fotos e anúncios oficiais (public/midia.json)
+
+Edite pelo próprio GitHub: abra `public/midia.json`, toque no lápis (Edit), faça a mudança e toque em **Commit changes**. O site atualiza sozinho em 1 ou 2 minutos.
+
+Cada artista tem uma entrada, com o nome igual ao da agenda:
+
+```json
+"Foo Fighters": {
+  "instagram": "https://www.instagram.com/p/CODIGO/",
+  "youtube": "https://www.youtube.com/watch?v=CODIGO",
+  "foto": {
+    "src": "https://upload.wikimedia.org/wikipedia/commons/...",
+    "credito": "Nome do fotógrafo",
+    "licenca": "CC BY-SA 4.0",
+    "pagina": "https://commons.wikimedia.org/wiki/File:..."
+  }
+}
+```
+
+- Todos os campos são opcionais.
+- **instagram / youtube:** só links de perfis oficiais (artista, produtora, festival). Aparecem na ficha do show e só carregam quando a pessoa toca.
+- **foto:** só do Wikimedia Commons, com licença livre. Na página da foto no Commons, toque na imagem e copie o link direto (começa com `https://upload.wikimedia.org/`) para `src`; o autor vai em `credito`, a licença em `licenca` e o endereço da página em `pagina`. A foto aparece só na ficha do show, com o crédito embaixo.
+- Separe as entradas com vírgula e confira as aspas: se o arquivo tiver erro, o app simplesmente ignora a mídia.

@@ -455,6 +455,21 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 .prod span{font-weight:800;font-size:.82rem;color:var(--blue)}
 .aff-note{color:var(--mut);font-size:.76rem;margin:6px 0 0}
 </style>
+
+<style>
+/* Mídia oficial e fotos livres */
+.poster img{display:block;width:100%;height:100%;object-fit:cover}
+.credit{font-size:.74rem;color:var(--mut);margin:6px 2px 0}
+.credit a{color:inherit}
+.official{margin-top:16px;background:var(--card);border-radius:16px;padding:14px;display:grid;gap:10px}
+.official h3{font-size:1rem}
+.official .btn{width:100%}
+.embed{position:relative;width:100%;border-radius:12px;overflow:hidden;background:var(--card2)}
+.embed.yt{aspect-ratio:16/9}
+.embed.ig{height:620px}
+.embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.official small{color:var(--mut);font-size:.78rem}
+</style>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1"></div>
 
@@ -695,7 +710,9 @@ function openShow(id) {
   const buy = `https://www.google.com/search?q=${encodeURIComponent(x.a + " " + x.c + " ingressos " + (x.tp || ""))}`;
   const stay = `https://www.booking.com/searchresults.pt-br.html?ss=${encodeURIComponent((x.v ? x.v + ", " : "") + x.c)}&checkin=${x.d}&checkout=${nd.getFullYear()}-${String(nd.getMonth()+1).padStart(2,"0")}-${String(nd.getDate()).padStart(2,"0")}`;
   const fol = isFol(x.a), sv = S.saved.includes(x.id);
-  openSheet(`<div class="sh-body" style="padding-top:12px"><div class="poster">${art(x.a, x.g, 640, 360, 7)}<button class="close" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+  const md = midia(x.a), ft = md && fotoOk(md.foto) ? md.foto : null;
+  openSheet(`<div class="sh-body" style="padding-top:12px"><div class="poster">${ft ? `<img src="${esc(ft.src)}" alt="${esc(x.a)}" loading="lazy" referrerpolicy="no-referrer">` : art(x.a, x.g, 640, 360, 7)}<button class="close" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>
+    ${ft ? `<p class="credit">Foto: ${esc(ft.credito || "Wikimedia Commons")}${ft.licenca ? " / " + esc(ft.licenca) : ""}${ft.pagina ? ` · <a href="${esc(ft.pagina)}" target="_blank" rel="noopener">ver no Wikimedia Commons</a>` : ""}</p>` : ""}
     <h2 class="dt-h" id="sheet-title">${esc(x.a)}</h2><p class="dt-e">${esc(x.e || x.g)}</p>
     <div class="facts">
       <div class="fact"><span>Quando</span><b>${longDate(x.d)}</b></div>
@@ -705,6 +722,7 @@ function openShow(id) {
       ${x.tp ? `<div class="fact"><span>Bilheteria</span><b>${esc(x.tp)}</b></div>` : ""}
     </div>
     ${x.n ? `<p class="dt-note">${esc(x.n)}</p>` : ""}
+    ${officialBlock(md)}
     <div class="acts">
       <a class="btn btn-y wide" href="${buy}" target="_blank" rel="noopener">Onde comprar${x.tp ? " · " + esc(x.tp) : ""}</a>
       <button class="btn btn-k" data-fol="${esc(x.a)}">${fol ? "Seguindo" : "Seguir artista"}</button>
@@ -868,6 +886,37 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-adact]"); if (!b) return;
   if (b.dataset.adact === "plans") openPlans();
   if (b.dataset.adact === "install") doInstall();
+});
+
+
+/* ===== Mídia: post oficial (Instagram/YouTube) e foto livre (Wikimedia Commons) =====
+   Os dados ficam em public/midia.json, editado pelo dono do app. */
+let MIDIA = {};
+fetch("midia.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : {}).then(j => {
+  const out = {};
+  Object.keys(j || {}).forEach(k => { if (!k.startsWith("_")) out[norm(k)] = j[k]; });
+  MIDIA = out;
+}).catch(() => {});
+const midia = a => MIDIA[norm(a)] || null;
+const fotoOk = f => f && typeof f.src === "string" && /^https:\/\/upload\.wikimedia\.org\//.test(f.src);
+function igCode(u) { const m = /^https:\/\/(www\.)?instagram\.com\/(p|reel)\/([A-Za-z0-9_-]+)/.exec(u || ""); return m ? m[2] + "/" + m[3] : ""; }
+function ytId(u) {
+  const m = /^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/.exec(u || "");
+  return m ? m[1] : "";
+}
+function officialBlock(md) {
+  if (!md) return "";
+  const ig = igCode(md.instagram), yt = ytId(md.youtube);
+  if (!ig && !yt) return "";
+  return `<div class="official"><h3>Anúncio oficial</h3>
+    ${yt ? `<div class="embed yt" data-yt="${yt}"><button class="btn btn-o" type="button" data-loadyt="${yt}">Ver vídeo oficial</button></div>` : ""}
+    ${ig ? `<div class="embed ig" data-ig="${ig}" style="height:auto"><button class="btn btn-o" type="button" data-loadig="${ig}">Ver post oficial no Instagram</button></div>` : ""}
+    <small>Conteúdo do perfil oficial, carregado do ${yt && ig ? "YouTube e do Instagram" : yt ? "YouTube" : "Instagram"}.</small></div>`;
+}
+document.addEventListener("click", e => {
+  const y = e.target.closest("[data-loadyt]"), g = e.target.closest("[data-loadig]");
+  if (y) { const box = y.parentElement; box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${y.dataset.loadyt}?autoplay=1" title="Vídeo oficial" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`; }
+  if (g) { const box = g.parentElement; box.style.height = ""; box.innerHTML = `<iframe src="https://www.instagram.com/${g.dataset.loadig}/embed/captioned/" title="Post oficial no Instagram" loading="lazy" scrolling="no"></iframe>`; }
 });
 
 function renderAll() { renderHome(); renderAgenda(); renderRumors(); renderVotes(); renderProfile(); renderAds(); badge(); }

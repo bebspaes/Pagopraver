@@ -1,0 +1,13 @@
+{
+  "_como_usar": "Uma entrada por artista, com o nome igual ao da agenda. Todos os campos são opcionais. instagram: link do post oficial de anúncio (instagram.com/p/... ou /reel/...). youtube: link do vídeo oficial. foto: só fotos do Wikimedia Commons com licença livre. src é o link direto da imagem (começa com https://upload.wikimedia.org/), credito é o nome do autor, licenca é a sigla (ex.: CC BY-SA 4.0) e pagina é o link da página da foto no Commons.",
+  "_exemplo": {
+    "instagram": "https://www.instagram.com/p/CODIGO-DO-POST/",
+    "youtube": "https://www.youtube.com/watch?v=CODIGO11CAR",
+    "foto": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/...",
+      "credito": "Nome do fotógrafo",
+      "licenca": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:..."
+    }
+  }
+}
