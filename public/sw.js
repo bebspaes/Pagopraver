@@ -1,5 +1,5 @@
 // Guarda o app no aparelho para abrir rápido e funcionar sem internet.
-const CACHE = "ppv-v11";
+const CACHE = "ppv-v12";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-180.png", "./icons/icon-maskable-512.png", "./icons/favicon-32.png", "./privacidade.html"];
 
 self.addEventListener("install", e => {
