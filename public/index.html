@@ -759,7 +759,8 @@ function openShow(id) {
       <a class="btn btn-o" href="${stay}" target="_blank" rel="noopener">Onde ficar</a>
       <a class="btn btn-o" href="${STORAGE_URL}" target="_blank" rel="noopener sponsored">Guardar mala</a>
       <a class="btn btn-o" href="${TOURS_URL}" target="_blank" rel="noopener sponsored">Passeios</a>
-      <a class="btn btn-o wide" href="${FLIGHTS_URL}" target="_blank" rel="noopener sponsored">Passagens para ${esc(x.c)}</a>
+      <a class="btn btn-o" href="${FLIGHTS_URL}" target="_blank" rel="noopener sponsored">Passagens</a>
+      <a class="btn btn-o" href="${CARS_URL}" target="_blank" rel="noopener sponsored">Alugar carro</a>
       <button class="btn btn-o wide" data-share="${x.id}">Copiar para mandar a um amigo</button>
     </div>
     <p class="copied" id="copied" role="status"></p>
@@ -1005,6 +1006,8 @@ const TOURS_URL = "https://klook.tpx.lt/QA4gXgUP";
 
 /* Afiliado de passagens (Kiwi.com, via Travelpayouts) */
 const FLIGHTS_URL = "https://kiwi.tpx.lt/yogUgStl";
+/* Afiliado de aluguel de carro (GetRentacar, via Travelpayouts) */
+const CARS_URL = "https://getrentacar.tpx.lt/ALuIJlAy";
 
 /* Bilheterias oficiais: link direto para a venda */
 const TICKET_HOME = {
