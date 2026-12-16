@@ -706,7 +706,7 @@ $("#ask").addEventListener("submit", e => {
 });
 
 /* Perfil */
-const PREFS = [["anuncio","Novo show anunciado","Dos artistas que você segue"],["prevenda","Lembrete de pré-venda","Na véspera e 1 hora antes, com o cartão exigido","Fã"],["boato","Boato esquentou","Quando um boato que você vigia fica quente","Fã"],["extra","Data extra e novo lote","Quando abrem mais datas ou ingressos de um show esgotado","Fã"]];
+const PREFS = [["anuncio","Novo show anunciado","Dos artistas que você segue"],["prevenda","Lembrete de pré-venda","Na véspera e 1 hora antes, com o cartão exigido","Fã"],["boato","Boato esquentou","Quando um boato que você vigia fica quente","Fã"],["extra","Data extra e novo lote","Data nova, venda de novo lote ou ingresso de volta num show esgotado, dos artistas que você segue ou shows salvos. Conferimos as bilheterias e notícias 2 vezes por dia","Fã"]];
 function renderProfile() {
   $("#fol-list").innerHTML = S.follows.length ? S.follows.map(a => `<span class="fchip">${esc(a)}<button data-unf="${esc(a)}" aria-label="Deixar de seguir ${esc(a)}"><svg><use href="#i-x"/></svg></button></span>`).join("") : `<span class="note" style="margin:0">Você ainda não segue ninguém.</span>`;
   $("#prefs").innerHTML = PREFS.map(([k, t, s, lock]) => `<div class="sw"><span class="tx"><b>${t}${lock ? `<span class="lock">${lock}</span>` : ""}</b><small>${s}</small></span><button class="tg" role="switch" data-pref="${k}" aria-checked="${!!S.prefs[k] && (!lock || S.plan === "Fã")}" aria-label="${t}"></button></div>`).join("");
@@ -813,7 +813,7 @@ function openCity() {
 }
 const PLANS = [
   {n:"Grátis", m:0, a:0, f:["Agenda, boatos, guias e votação","Alerta antigolpe e revenda oficial","Alertas de até 3 artistas","Com anúncios"]},
-  {n:"Fã", m:4.9, a:39.9, best:true, f:["Sem anúncios","Aviso de show novo de artistas ilimitados","Lembrete de pré-venda com o cartão exigido","Aviso de data extra e de novo lote","Alerta de boato quente"]}
+  {n:"Fã", m:4.9, a:39.9, best:true, f:["Sem anúncios","Aviso de show novo de artistas ilimitados","Lembrete de pré-venda com o cartão exigido","Aviso de data extra, novo lote e ingresso de volta em show esgotado","Alerta de boato quente"]}
 ];
 const brl = v => v.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
 function openPlans() {
@@ -822,6 +822,7 @@ function openPlans() {
     <p class="save">${b === "anual" ? "No anual sai 32% mais barato" : "Mude para o anual e economize 32%"}</p>
     ${PLANS.map(p => `<button class="pl" data-plan="${p.n}" aria-pressed="${S.plan === p.n}"><span class="top2"><h3>${p.n} ${p.best ? `<span class="badge">Recomendado</span>` : ""}</h3><span class="pr">${p.m ? brl(b === "anual" ? p.a : p.m) : "R$ 0"}<small>${p.m ? (b === "anual" ? "/ano" : "/mês") : ""}</small></span></span>
       <p class="per">${p.m ? (b === "anual" ? `Sai a ${brl(Math.ceil(p.a / 12 * 100) / 100)} por mês` : "Cancele quando quiser") : "Pra sempre, sem cartão"}</p><ul>${p.f.map(f => `<li>${f}</li>`).join("")}</ul></button>`).join("")}
+    <p class="fine">Os avisos saem quando a agenda é atualizada: conferimos anúncios, bilheterias e notícias 2 vezes por dia, de manhã. Lembretes de pré-venda saem na hora marcada.</p>
     <p class="fine">Pagamento pelo Mercado Pago, no cartão de crédito. Renova sozinho e você cancela quando quiser, aqui no app.</p>
     ${S.plan === "Fã" ? "" : `<button class="linkbtn" type="button" data-sub="restore">Já sou assinante</button>`}</div>`);
 }

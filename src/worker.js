@@ -255,7 +255,8 @@ export class Store extends DurableObject {
     const rkey = x => norm(x.a) + "|" + norm(x.c);
     const prev = this.get("snap");
     const cxNow = Object.fromEntries(conf.filter(x => x.cx).map(x => [String(x.id), x.cx + "|" + x.d]));
-    const snap = { cx: cxNow, keys: conf.map(key), artists: [...new Set(data.filter(x => x.st === "confirmado").map(x => norm(x.a)))], temps: Object.fromEntries(rumors.map(r => [rkey(r), r.t || ""])) };
+    const saleNow = Object.fromEntries(conf.map(x => [String(x.id), (x.s || "") + "|" + (x.ns || "")]));
+    const snap = { sale: saleNow, cx: cxNow, keys: conf.map(key), artists: [...new Set(data.filter(x => x.st === "confirmado").map(x => norm(x.a)))], temps: Object.fromEntries(rumors.map(r => [rkey(r), r.t || ""])) };
     const sent = this.get("sent") || {};
     const subs = this.subsAll();
     const follows = s => new Set(s.follows.map(norm));
@@ -288,6 +289,34 @@ export class Store extends DurableObject {
             : [`Adiado: ${x.a} (${quando})`, x.od ? `Nova data: ${fmtDate(x.d)}. Em geral o ingresso continua valendo.` : "A nova data ainda não foi divulgada."];
           for (const s of subs) {
             if (!follows(s).has(norm(x.a)) && !s.saved.includes(String(x.id))) continue;
+            this.queue(s.id, title, body, "/#agenda"); queued++;
+          }
+        }
+      }
+      // 1c) novo lote: voltou a ter ingresso (esgotado -> à venda) ou nova venda marcada (ns novo)
+      if (prev.sale) {
+        const groups = {};
+        for (const x of conf) {
+          const was = prev.sale[String(x.id)];
+          if (!was || x.cx) continue; // show novo já gera "vem ao Brasil"/"data extra"
+          const [ps, pns] = was.split("|");
+          let kind = null;
+          if (ps === "esgotado" && x.s === "a_venda") kind = "volta";
+          else if (x.ns && x.ns !== pns && Date.parse(x.ns + ":00-03:00") > now) kind = "lote";
+          if (!kind) continue;
+          const g = kind + "|" + norm(x.a) + "|" + (kind === "lote" ? x.ns : "");
+          (groups[g] = groups[g] || []).push(x);
+        }
+        for (const [g, list] of Object.entries(groups)) {
+          const kind = g.split("|")[0], x = list[0];
+          const where = list.slice(0, 3).map(y => `${fmtDate(y.d)} em ${y.c}`).join(", ") + (list.length > 3 ? ` e mais ${list.length - 3}` : "");
+          const [title, body] = kind === "volta"
+            ? [`Voltou a ter ingresso: ${x.a}`, `${where}. Corra${x.tp ? " na " + x.tp : ""}: costuma acabar rápido.`]
+            : [`${x.nl || "Novo lote"}: ${x.a}`, `${fmtDate(x.ns.slice(0, 10))} às ${x.ns.slice(11, 16)}${x.tp ? " na " + x.tp : ""} (${where}).`];
+          const ids = new Set(list.map(y => String(y.id)));
+          for (const s of subs) {
+            if (s.plan !== "Fã" || !s.prefs.extra) continue;
+            if (!follows(s).has(norm(x.a)) && !s.saved.some(id => ids.has(id))) continue;
             this.queue(s.id, title, body, "/#agenda"); queued++;
           }
         }
