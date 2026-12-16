@@ -105,6 +105,9 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 .t-venda{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
 .t-breve{color:#fff;background:#e0115f}.t-breve::before{background:#fff}
 .t-esg{color:var(--mut);background:var(--card2)}
+.t-canc{color:#fff;background:#d7263d}.t-adia{color:#7a4b00;background:#ffd27a}
+.cxbox{border:2px solid #d7263d;border-radius:var(--r);padding:14px;margin:14px 0 0}.cxbox.adia{border-color:#e0a100}.cxbox b{display:block;font-size:1.05rem;margin-bottom:4px}.cxbox p{margin:0;font-size:.92rem}
+.row.cx .tx b,.row.cx .date{opacity:.55}.row.cx.canc .tx b{text-decoration:line-through}
 .t-sem,.t-desc{color:var(--mut);background:var(--card2)}
 .empty{color:var(--mut);text-align:center;padding:36px 12px;border:1.5px dashed var(--line);border-radius:var(--r)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:12px 18px;font-weight:800;min-height:48px;text-decoration:none;text-align:center}
@@ -582,6 +585,7 @@ function art(name, genre, w = 400, h = 400, seed = 1) {
   const txt = L.map((l, i) => `<text x="${w/2}" y="${y0 + i * fs * .96}" text-anchor="middle" font-family="Archivo,Impact,sans-serif" font-weight="900" font-stretch="125%" font-size="${fs}" fill="${i%2?"#ffffff":c1}" stroke="#0e0e10" stroke-width="2" paint-order="stroke">${esc(l)}</text>`).join("");
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Pôster ilustrado de ${esc(name)}"><defs><radialGradient id="${uid}" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="${c2}" stop-opacity=".9"/><stop offset="1" stop-color="#0e0e10"/></radialGradient></defs><rect width="${w}" height="${h}" fill="#0e0e10"/><rect width="${w}" height="${h}" fill="url(#${uid})"/>${beams}${txt}<g fill="#0e0e10">${crowd}</g></svg>`;
 }
+const statusTag = x => x.cx === "cancelado" ? `<span class="tag t-canc">Cancelado</span>` : x.cx === "adiado" ? `<span class="tag t-adia">Adiado</span>` : saleTag(x.s);
 const saleTag = s => { const [t, c] = SALE[s] || SALE.desconhecido; return `<span class="tag ${c}">${t}</span>`; };
 const where = x => [x.v || "Local a confirmar", x.c].filter(Boolean).join(" · ");
 
@@ -599,7 +603,7 @@ window.addEventListener("hashchange", () => go(location.hash.slice(1), false));
 
 /* Início */
 function sales() {
-  return shows.filter(x => x.s === "em_breve" && x.ns).sort((a,b) => a.ns.localeCompare(b.ns))
+  return shows.filter(x => !x.cx && x.s === "em_breve" && x.ns).sort((a,b) => a.ns.localeCompare(b.ns))
     .filter((x, i, arr) => arr.findIndex(y => y.a === x.a && y.ns === x.ns) === i);
 }
 function renderHome() {
@@ -618,7 +622,7 @@ function renderHome() {
     .map(([n, l]) => `<div class="stat"><b>${n}</b><span>${esc(l)}</span></div>`).join("");
   $("#near-h").textContent = c ? `Em ${c}` : "Próximos shows";
   const seen = new Set();
-  $("#near-row").innerHTML = (list.length ? list : shows).filter(x => !seen.has(x.a) && seen.add(x.a)).slice(0, 12).map(x => {
+  $("#near-row").innerHTML = (list.length ? list : shows).filter(x => x.cx !== "cancelado").filter(x => !seen.has(x.a) && seen.add(x.a)).slice(0, 12).map(x => {
     const d = pd(x.d);
     return `<button class="mini" data-show="${x.id}"><span class="art">${art(x.a, x.g, 300, 300)}</span><b>${esc(x.a)}</b><small>${d.getDate()} ${MES[d.getMonth()]} · ${esc(x.c)}</small></button>`;
   }).join("");
@@ -653,8 +657,8 @@ function renderAgenda() {
     n++;
     const d = pd(x.d), m = MESL[d.getMonth()] + " " + d.getFullYear();
     if (m !== last) { if (last) html += "</div>"; html += `<h2 class="month">${m}</h2><div class="rows">`; last = m; }
-    html += `<div class="row" role="button" tabindex="0" data-show="${x.id}"><span class="date"><b>${d.getDate()}</b><small>${SEM[d.getDay()]}</small></span>
-      <span class="tx"><b>${esc(x.a)}</b><small>${esc(where(x))}</small><span>${saleTag(x.s)}</span></span>
+    html += `<div class="row${x.cx ? " cx" + (x.cx === "cancelado" ? " canc" : "") : ""}" role="button" tabindex="0" data-show="${x.id}"><span class="date"><b>${d.getDate()}</b><small>${SEM[d.getDay()]}</small></span>
+      <span class="tx"><b>${esc(x.a)}</b><small>${esc(where(x))}</small><span>${statusTag(x)}</span></span>
       <button class="star" data-star="${x.id}" aria-label="Salvar ${esc(x.a)}" aria-pressed="${S.saved.includes(x.id)}"><svg><use href="#i-star"/></svg></button></div>`;
   });
   html += "</div>";
@@ -744,6 +748,11 @@ $("#scrim").addEventListener("click", closeSheet);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet").classList.contains("on")) closeSheet(); });
 const head = t => `<div class="sh-head"><h2 id="sheet-title">${t}</h2><button class="close" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>`;
 
+function cxBox(x) {
+  if (x.cx === "cancelado") return `<div class="cxbox"><b>Show cancelado</b><p>Quem comprou tem direito a receber o dinheiro de volta. O pedido é feito na bilheteria onde você comprou${x.tp ? " (" + esc(x.tp) + ")" : ""}; guarde o comprovante da compra. Se ela não resolver, procure o Procon ou o consumidor.gov.br.</p></div>`;
+  if (x.cx === "adiado") return `<div class="cxbox adia"><b>Show adiado</b><p>${x.od ? `Saiu de ${longDate(x.od)} para ${longDate(x.d)}.` : "A nova data ainda não foi divulgada."} Em geral o ingresso vale para a nova data. Se não puder ir, peça o reembolso na bilheteria${x.tp ? " (" + esc(x.tp) + ")" : ""}.</p></div>`;
+  return "";
+}
 function openShow(id) {
   const x = byId(id); if (!x) return;
   const others = shows.filter(y => y.a === x.a && y.id !== x.id);
@@ -760,15 +769,16 @@ function openShow(id) {
     <div class="facts">
       <div class="fact"><span>Quando</span><b>${longDate(x.d)}</b></div>
       <div class="fact"><span>Onde</span><b>${esc(where(x))}${x.uf ? " – " + esc(x.uf) : ""}<br><small style="color:var(--mut);font-weight:600">${VT[x.vt] || ""}</small></b></div>
-      <div class="fact"><span>Venda</span><b>${saleTag(x.s)}${x.nl ? `<br>${esc(x.nl)} · ${x.ns.slice(8,10)}/${x.ns.slice(5,7)} às ${x.ns.slice(11,16)}` : ""}</b></div>
+      <div class="fact"><span>${x.cx ? "Situação" : "Venda"}</span><b>${statusTag(x)}${x.nl ? `<br>${esc(x.nl)} · ${x.ns.slice(8,10)}/${x.ns.slice(5,7)} às ${x.ns.slice(11,16)}` : ""}</b></div>
       ${x.p ? `<div class="fact"><span>Preço</span><b>${esc(x.p)}</b></div>` : ""}
       ${x.tp ? `<div class="fact"><span>Bilheteria</span><b>${esc(x.tp)}</b></div>` : ""}
     </div>
+    ${cxBox(x)}
     ${x.n ? `<p class="dt-note">${esc(x.n)}</p>` : ""}
     ${officialBlock(md)}
     ${GUIAS[x.v] ? `<a class="guide-link" href="/guias/${GUIAS[x.v]}.html"><span><b>Guia do ${esc(x.v)}</b><small>Como chegar, voltar e onde ficar</small></span><svg><use href="#i-chev"/></svg></a>` : ""}
     <div class="acts">
-      <a class="btn btn-y wide" href="${esc(buy)}" target="_blank" rel="noopener">${buyOfficial ? "Comprar ingresso" : "Onde comprar"}${x.tp ? " · " + esc(x.tp) : ""}</a>
+      <a class="btn btn-y wide" href="${esc(buy)}" target="_blank" rel="noopener">${x.cx === "cancelado" ? "Pedir reembolso" : x.cx ? "Ver na bilheteria" : buyOfficial ? "Comprar ingresso" : "Onde comprar"}${x.tp ? " · " + esc(x.tp) : ""}</a>
       <button class="btn btn-k" data-fol="${esc(x.a)}">${fol ? "Seguindo" : "Seguir artista"}</button>
       <button class="btn btn-o" data-star="${x.id}" aria-pressed="${sv}">${sv ? "Salvo" : "Salvar"}</button>
       <a class="btn btn-o" href="${gcal}" target="_blank" rel="noopener">Pôr na agenda</a>
@@ -1147,7 +1157,7 @@ function renderGuides() {
 
 /* ===== Notificações no celular (Web Push) ===== */
 const pushSupported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-function pushPayload() { return {follows: S.follows, prefs: S.prefs, uid: S.acct && S.acct.uid, watch: S.watch.map(String)}; }
+function pushPayload() { return {follows: S.follows, prefs: S.prefs, uid: S.acct && S.acct.uid, watch: S.watch.map(String), saved: S.saved.map(String)}; }
 let pushT;
 function pushSync() {
   if (!S.pushId) return;

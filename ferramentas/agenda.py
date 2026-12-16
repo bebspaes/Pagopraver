@@ -27,6 +27,13 @@ Regras que o script garante:
 - Shows confirmados com data anterior ao dia da atualização são retirados.
 - A frase "Agenda e boatos de ..." do app passa a mostrar o dia da atualização.
 - A versão do cache em public/sw.js sobe um número, para os celulares baixarem a agenda nova.
+
+Cancelado ou adiado (nunca remova o show nesses casos):
+  {"atualizar": [{"id": 9, "cx": "cancelado", "n": "Cancelado pela produtora em 16/12."}]}
+  {"atualizar": [{"id": 9, "cx": "adiado", "od": "2027-01-22", "d": "2027-05-10"}]}   # nova data
+  {"atualizar": [{"id": 9, "cx": "adiado"}]}                                          # sem nova data ainda
+  Para desfazer um engano: {"atualizar": [{"id": 9, "cx": null, "od": null}]}
+  O servidor avisa no celular quem segue o artista ou salvou o show.
 """
 import datetime as dt
 import json
@@ -44,6 +51,8 @@ SITUACAO = {"confirmado", "boato"}
 VENDA = {"a_venda", "em_breve", "esgotado", "sem_venda", "desconhecido"}
 LOCAL = {"estadio", "arena", "casa_de_show", "festival", "outro"}
 TERMOMETRO = {"quente", "morno", "frio"}
+OPCIONAIS = {"t", "u", "cx", "od"}
+CANCEL = {"cancelado", "adiado"}
 GENEROS = {"Rock", "Metal", "Pop", "Latino", "Eletrônica", "Hip hop", "R&B/Soul", "Indie", "Folk", "K-pop", "Variados"}
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
          "setembro", "outubro", "novembro", "dezembro"]
@@ -73,7 +82,7 @@ def validar(itens):
         if faltam:
             erros.append(f"{rot}: faltam campos {faltam}")
             continue
-        extras = set(x) - set(CAMPOS) - {"t"}
+        extras = set(x) - set(CAMPOS) - OPCIONAIS
         if extras:
             erros.append(f"{rot}: campos desconhecidos {sorted(extras)}")
         if not isinstance(x["id"], int):
@@ -111,6 +120,16 @@ def validar(itens):
                 erros.append(f"{rot}: boato precisa de t = quente, morno ou frio")
             if not x["dl"]:
                 erros.append(f"{rot}: boato precisa de dl (texto da data prevista)")
+        if "u" in x and not re.fullmatch(r"https://[^\s<>\"']+", str(x["u"])):
+            erros.append(f"{rot}: u precisa ser um link https da página oficial de venda")
+        if "cx" in x:
+            if x["cx"] not in CANCEL:
+                erros.append(f"{rot}: cx precisa ser 'cancelado' ou 'adiado'")
+            if x["st"] != "confirmado":
+                erros.append(f"{rot}: só show confirmado pode ser cancelado ou adiado")
+        if "od" in x:
+            if x.get("cx") != "adiado" or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(x["od"])):
+                erros.append(f"{rot}: od (data antiga, AAAA-MM-DD) só vale em show com cx 'adiado'")
         if x["s"] == "em_breve" and x["ns"] and not x["tp"]:
             erros.append(f"{rot}: venda com contagem regressiva precisa de bilheteria (tp)")
         if not x["src"]:
@@ -133,7 +152,7 @@ def novo_item(base, proximo_id):
     x["id"] = proximo_id
     if x.get("st") == "confirmado":
         x.pop("t", None)
-    return {k: x[k] for k in CAMPOS + (["t"] if "t" in x else [])}
+    return {k: x[k] for k in CAMPOS + [o for o in ("t", "u", "cx", "od") if o in x]}
 
 
 def aplicar(caminho, hoje):
@@ -156,8 +175,8 @@ def aplicar(caminho, hoje):
         for k, v in u.items():
             if k == "id":
                 continue
-            if k == "t" and v is None:
-                x.pop("t", None)
+            if k in OPCIONAIS and v is None:
+                x.pop(k, None)
             else:
                 x[k] = v
         log.append(f"~ atualizado {x['id']} {x['a']}: {', '.join(k for k in u if k != 'id')}")

@@ -45,6 +45,7 @@ export class Store extends DurableObject {
       uid TEXT PRIMARY KEY, code TEXT, email TEXT, bill TEXT, mp_id TEXT, status TEXT,
       until INTEGER DEFAULT 0, next TEXT, created INTEGER, checked INTEGER DEFAULT 0)`);
     try { this.sql.exec("ALTER TABLE subs ADD COLUMN uid TEXT"); } catch (e) {}
+    try { this.sql.exec("ALTER TABLE subs ADD COLUMN saved TEXT"); } catch (e) {}
   }
 
   get(k) { const r = this.sql.exec("SELECT v FROM kv WHERE k = ?", k).toArray(); return r.length ? JSON.parse(r[0].v) : null; }
@@ -110,14 +111,14 @@ export class Store extends DurableObject {
     const plan = this.planOf(uid);
     let follows = clip(b.follows, 200);
     if (plan === "Grátis") follows = follows.slice(0, 3);
-    const r = this.sql.exec("UPDATE subs SET follows = ?, prefs = ?, plan = ?, watch = ?, uid = ?, updated = ? WHERE id = ?",
+    const r = this.sql.exec("UPDATE subs SET follows = ?, prefs = ?, plan = ?, watch = ?, saved = ?, uid = ?, updated = ? WHERE id = ?",
       JSON.stringify(follows), JSON.stringify({ anuncio: !!prefs.anuncio, prevenda: !!prefs.prevenda, boato: !!prefs.boato, extra: !!prefs.extra }),
-      plan, JSON.stringify(clip(b.watch, 200)), uid, Date.now(), b.id);
+      plan, JSON.stringify(clip(b.watch, 200)), JSON.stringify(clip(b.saved, 300)), uid, Date.now(), b.id);
     return { ok: r.rowsWritten > 0 };
   }
   removeSub(id) { this.sql.exec("DELETE FROM subs WHERE id = ?", id); this.sql.exec("DELETE FROM outbox WHERE sub = ?", id); return { ok: true }; }
   subsAll() {
-    return this.sql.exec("SELECT * FROM subs").toArray().map(r => ({ ...r, plan: this.planOf(r.uid), follows: JSON.parse(r.follows || "[]"), prefs: JSON.parse(r.prefs || "{}"), watch: JSON.parse(r.watch || "[]") }));
+    return this.sql.exec("SELECT * FROM subs").toArray().map(r => ({ ...r, plan: this.planOf(r.uid), follows: JSON.parse(r.follows || "[]"), prefs: JSON.parse(r.prefs || "{}"), watch: JSON.parse(r.watch || "[]"), saved: JSON.parse(r.saved || "[]") }));
   }
 
   // ---------- Mensagens ----------
@@ -253,7 +254,8 @@ export class Store extends DurableObject {
     const rumors = data.filter(x => x.st === "boato");
     const rkey = x => norm(x.a) + "|" + norm(x.c);
     const prev = this.get("snap");
-    const snap = { keys: conf.map(key), artists: [...new Set(data.filter(x => x.st === "confirmado").map(x => norm(x.a)))], temps: Object.fromEntries(rumors.map(r => [rkey(r), r.t || ""])) };
+    const cxNow = Object.fromEntries(conf.filter(x => x.cx).map(x => [String(x.id), x.cx + "|" + x.d]));
+    const snap = { cx: cxNow, keys: conf.map(key), artists: [...new Set(data.filter(x => x.st === "confirmado").map(x => norm(x.a)))], temps: Object.fromEntries(rumors.map(r => [rkey(r), r.t || ""])) };
     const sent = this.get("sent") || {};
     const subs = this.subsAll();
     const follows = s => new Set(s.follows.map(norm));
@@ -262,7 +264,7 @@ export class Store extends DurableObject {
     if (prev) {
       // 1) shows novos: anúncio (primeira vez do artista) ou data extra (artista que já tinha show)
       const prevKeys = new Set(prev.keys), prevArtists = new Set(prev.artists);
-      const fresh = conf.filter(x => !prevKeys.has(key(x)));
+      const fresh = conf.filter(x => !x.cx && !x.od && !prevKeys.has(key(x))); // adiado não é show novo
       const byArtist = {};
       fresh.forEach(x => (byArtist[norm(x.a)] = byArtist[norm(x.a)] || []).push(x));
       for (const [a, list] of Object.entries(byArtist)) {
@@ -273,6 +275,21 @@ export class Store extends DurableObject {
           if (!follows(s).has(a)) continue;
           if (!extra && s.prefs.anuncio) { this.queue(s.id, `${name} vem ao Brasil`, `Show confirmado: ${where}.`, "/#agenda"); queued++; }
           if (extra && s.plan === "Fã" && s.prefs.extra) { this.queue(s.id, `Data extra: ${name}`, `Nova data: ${where}.`, "/#agenda"); queued++; }
+        }
+      }
+      // 1b) cancelado ou adiado: avisa todos os planos (quem segue o artista ou salvou o show)
+      if (prev.cx) {
+        for (const x of conf) {
+          const now_ = cxNow[String(x.id)];
+          if (!now_ || prev.cx[String(x.id)] === now_) continue;
+          const quando = `${fmtDate(x.od || x.d)} em ${x.c}`;
+          const [title, body] = x.cx === "cancelado"
+            ? [`Cancelado: ${x.a} (${quando})`, `Quem comprou tem direito ao dinheiro de volta${x.tp ? ", pedido na " + x.tp : ""}.`]
+            : [`Adiado: ${x.a} (${quando})`, x.od ? `Nova data: ${fmtDate(x.d)}. Em geral o ingresso continua valendo.` : "A nova data ainda não foi divulgada."];
+          for (const s of subs) {
+            if (!follows(s).has(norm(x.a)) && !s.saved.includes(String(x.id))) continue;
+            this.queue(s.id, title, body, "/#agenda"); queued++;
+          }
         }
       }
       // 2) boato que esquentou
@@ -288,7 +305,7 @@ export class Store extends DurableObject {
 
     // 3) lembretes de pré-venda: na véspera (até 24 h antes) e 1 hora antes
     for (const x of conf) {
-      if (!x.ns) continue;
+      if (!x.ns || x.cx) continue;
       const t = Date.parse(x.ns + ":00-03:00"); if (!isFinite(t)) continue;
       const left = t - now;
       const stage = left > 0 && left <= 75 * 60e3 ? "1h" : left > 75 * 60e3 && left <= 24 * 3600e3 ? "24h" : null;
