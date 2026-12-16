@@ -757,7 +757,8 @@ function openShow(id) {
       <button class="btn btn-o" data-star="${x.id}" aria-pressed="${sv}">${sv ? "Salvo" : "Salvar"}</button>
       <a class="btn btn-o" href="${gcal}" target="_blank" rel="noopener">Pôr na agenda</a>
       <a class="btn btn-o" href="${stay}" target="_blank" rel="noopener">Onde ficar</a>
-      <a class="btn btn-o wide" href="${STORAGE_URL}" target="_blank" rel="noopener sponsored">Guardar mala perto do show</a>
+      <a class="btn btn-o" href="${STORAGE_URL}" target="_blank" rel="noopener sponsored">Guardar mala</a>
+      <a class="btn btn-o" href="${TOURS_URL}" target="_blank" rel="noopener sponsored">O que fazer na cidade</a>
       <button class="btn btn-o wide" data-share="${x.id}">Copiar para mandar a um amigo</button>
     </div>
     <p class="copied" id="copied" role="status"></p>
@@ -998,6 +999,8 @@ carousel($("#near-row"), $("#near-dots"), 3500);
 
 /* Afiliado de guarda-volumes (Radical Storage, via Travelpayouts) */
 const STORAGE_URL = "https://radicalstorage.tpx.lt/b0oDt37g";
+/* Afiliado de passeios e atrações (Klook, via Travelpayouts) */
+const TOURS_URL = "https://klook.tpx.lt/QA4gXgUP";
 
 /* Guias de locais */
 const GUIAS = {"Autódromo de Interlagos": "autodromo-de-interlagos", "Nubank Parque": "nubank-parque", "Arena da Baixada": "arena-da-baixada", "Memorial da América Latina": "memorial-da-america-latina", "MorumBIS": "morumbis", "Qualistage": "qualistage"};
