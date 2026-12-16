@@ -706,7 +706,7 @@ $("#ask").addEventListener("submit", e => {
 });
 
 /* Perfil */
-const PREFS = [["anuncio","Novo show anunciado","Dos artistas que você segue"],["prevenda","Lembrete de pré-venda","Na véspera e 1 hora antes, com o cartão exigido","Fã"],["boato","Boato esquentou","Quando um boato que você vigia fica quente","Fã"],["extra","Data extra e novo lote","Data nova, venda de novo lote ou ingresso de volta num show esgotado, dos artistas que você segue ou shows salvos. Conferimos as bilheterias e notícias 2 vezes por dia","Fã"]];
+const PREFS = [["anuncio","Novo show anunciado","Dos artistas que você segue"],["prevenda","Lembrete de pré-venda","Na véspera e 1 hora antes, com o cartão exigido","Fã"],["boato","Boato esquentou","Quando um boato que você vigia fica quente","Fã"],["extra","Data extra e nova venda","Data nova, nova etapa de venda (pré-venda, venda geral, setor novo) ou ingresso de volta num show esgotado, dos artistas que você segue ou shows salvos. Conferimos as bilheterias e notícias 2 vezes por dia","Fã"]];
 function renderProfile() {
   $("#fol-list").innerHTML = S.follows.length ? S.follows.map(a => `<span class="fchip">${esc(a)}<button data-unf="${esc(a)}" aria-label="Deixar de seguir ${esc(a)}"><svg><use href="#i-x"/></svg></button></span>`).join("") : `<span class="note" style="margin:0">Você ainda não segue ninguém.</span>`;
   $("#prefs").innerHTML = PREFS.map(([k, t, s, lock]) => `<div class="sw"><span class="tx"><b>${t}${lock ? `<span class="lock">${lock}</span>` : ""}</b><small>${s}</small></span><button class="tg" role="switch" data-pref="${k}" aria-checked="${!!S.prefs[k] && (!lock || S.plan === "Fã")}" aria-label="${t}"></button></div>`).join("");
@@ -813,7 +813,7 @@ function openCity() {
 }
 const PLANS = [
   {n:"Grátis", m:0, a:0, f:["Agenda, boatos, guias e votação","Alerta antigolpe e revenda oficial","Alertas de até 3 artistas","Com anúncios"]},
-  {n:"Fã", m:4.9, a:39.9, best:true, f:["Sem anúncios","Aviso de show novo de artistas ilimitados","Lembrete de pré-venda com o cartão exigido","Aviso de data extra, novo lote e ingresso de volta em show esgotado","Alerta de boato quente"]}
+  {n:"Fã", m:4.9, a:39.9, best:true, f:["Sem anúncios","Aviso de show novo de artistas ilimitados","Lembrete de pré-venda com o cartão exigido","Aviso de data extra, nova etapa de venda e ingresso de volta em show esgotado","Alerta de boato quente"]}
 ];
 const brl = v => v.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
 function openPlans() {

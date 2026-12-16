@@ -312,7 +312,7 @@ export class Store extends DurableObject {
           const where = list.slice(0, 3).map(y => `${fmtDate(y.d)} em ${y.c}`).join(", ") + (list.length > 3 ? ` e mais ${list.length - 3}` : "");
           const [title, body] = kind === "volta"
             ? [`Voltou a ter ingresso: ${x.a}`, `${where}. Corra${x.tp ? " na " + x.tp : ""}: costuma acabar rápido.`]
-            : [`${x.nl || "Novo lote"}: ${x.a}`, `${fmtDate(x.ns.slice(0, 10))} às ${x.ns.slice(11, 16)}${x.tp ? " na " + x.tp : ""} (${where}).`];
+            : [`${x.nl || "Nova venda"}: ${x.a}`, `${fmtDate(x.ns.slice(0, 10))} às ${x.ns.slice(11, 16)}${x.tp ? " na " + x.tp : ""} (${where}).`];
           const ids = new Set(list.map(y => String(y.id)));
           for (const s of subs) {
             if (s.plan !== "Fã" || !s.prefs.extra) continue;
