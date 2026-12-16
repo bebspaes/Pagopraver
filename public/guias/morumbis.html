@@ -12,7 +12,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f3f0,#0e0e10);--card:light-dark(#fff,#19191d);--card2:light-dark(#ececE7,#232328);--ink:light-dark(#121212,#f4f4f1);--mut:light-dark(#5d5d63,#a5a5ad);--line:light-dark(#e2e2dc,#2c2c33);--y:#ffd60a;--blue:light-dark(#1f5fff,#7aa2ff)}
+:root{color-scheme:light dark;--bg:#f3f3f0;--card:#fff;--card2:#ececE7;--ink:#121212;--mut:#5d5d63;--line:#e2e2dc;--y:#ffd60a;--blue:#1f5fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0e10;--card:#19191d;--card2:#232328;--ink:#f4f4f1;--mut:#a5a5ad;--line:#2c2c33;--blue:#7aa2ff}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Archivo",system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
 h1,h2,h3{font-stretch:118%;font-weight:900;line-height:1.08;margin:0}
