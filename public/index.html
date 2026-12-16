@@ -976,11 +976,11 @@ function carousel(el, dotsEl, every) {
     [...dotsEl.children].forEach((dt, i) => dt.classList.toggle("on", i === k));
   }
   function next() {
-    if (reduce || document.hidden || Date.now() < pausedUntil || !el.offsetParent) return;
+    if (document.hidden || Date.now() < pausedUntil || !el.offsetParent) return;
     const st = stops(); if (st.length < 2) return;
     const x = el.scrollLeft, atEnd = x >= el.scrollWidth - el.clientWidth - 4;
     const target = atEnd ? 0 : (st.find(l => l > x + 4) ?? 0);
-    el.scrollTo({left: target, behavior: "smooth"});
+    el.scrollTo({left: target, behavior: reduce ? "auto" : "smooth"});
   }
   const hold = () => { pausedUntil = Date.now() + 7000; };
   ["pointerdown", "touchstart", "wheel", "focusin", "keydown"].forEach(ev => el.addEventListener(ev, hold, {passive: true}));
@@ -988,7 +988,7 @@ function carousel(el, dotsEl, every) {
   let t; el.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(dots, 80); }, {passive: true});
   new MutationObserver(() => { el.scrollLeft = 0; setTimeout(dots, 50); }).observe(el, {childList: true});
   window.addEventListener("resize", dots);
-  setInterval(next, every);
+  setInterval(next, reduce ? every + 1500 : every);
   setTimeout(dots, 300);
 }
 carousel($("#sale-rail"), $("#sale-dots"), 5000);
