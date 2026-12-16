@@ -8,7 +8,7 @@ Passo a passo para atualizar shows internacionais e boatos no Pago Pra Ver uma v
 - Campos de cada item: `id`, `a` artista, `e` evento ou turnê, `g` gênero, `st` (`confirmado` ou `boato`), `d` data AAAA-MM-DD, `dl` texto da data (obrigatório em boato), `c` cidade, `uf`, `v` local, `vt` tipo de local (`estadio`, `arena`, `casa_de_show`, `festival`, `outro`), `p` preço, `s` venda (`a_venda`, `em_breve`, `esgotado`, `sem_venda`, `desconhecido`), `ns` início da próxima venda AAAA-MM-DDTHH:MM no horário de Brasília, `nl` nome dessa venda, `tp` bilheteria, `n` nota curta, `src` fonte (só o domínio, sem link), `u` link oficial da página de venda do show (opcional; só em domínios de bilheteria como ticketmaster.com.br, eventim.com.br, sympla.com.br, feverup.com, livepass.com.br; nunca revenda nem encurtador), `t` termômetro do boato (`quente`, `morno`, `frio`), `cx` (`cancelado` ou `adiado`, opcional) e `od` data antiga de um show adiado (opcional).
 - Gêneros aceitos: Rock, Metal, Pop, Latino, Eletrônica, Hip hop, R&B/Soul, Indie, Folk, K-pop, Variados.
 - Um show por cidade e data. Festival: um item por artista internacional anunciado.
-- O site é publicado pela Cloudflare a partir do branch `main` (pasta `public/`). Nunca faça commit nem merge no `main`: toda atualização vai num pull request.
+- O site é publicado pela Cloudflare a partir do branch `main` (pasta `public/`). Toda atualização vai num pull request, e você mesmo faz o merge depois de `conferir` passar: em 14/12 e 16/12/2026 Bernardo autorizou publicar sem esperar a aprovação dele. Nunca faça commit direto no `main`, force push nem reescreva o histórico.
 
 ## Fontes
 
@@ -65,4 +65,13 @@ Boatos (sem anúncio oficial):
    O script valida tudo antes de gravar, atualiza a frase "Agenda e boatos de ..." e sobe a versão do cache no `public/sw.js`. Se ele apontar erro, corrija o JSON e rode de novo a partir de um `git checkout public/index.html public/sw.js`.
 7. Confira a sintaxe do app: extraia os blocos `<script>` do `public/index.html` e rode `node --check` em cada um.
 8. Se nada mudou, não abra pull request; só avise que não houve novidade.
-9. Faça o commit (`Agenda de AAAA-MM-DD: N novos, N atualizados, N boatos`), envie o branch e abra um pull request para `main` com uma lista curta: o que entrou, o que mudou, o que foi cancelado ou adiado, o que saiu, e a fonte de cada item. O dono do repositório revisa e faz o merge.
+9. Faça o commit (`Agenda de AAAA-MM-DD: N novos, N atualizados, N boatos`), envie o branch e abra um pull request para `main` com uma lista curta: o que entrou, o que mudou, o que foi cancelado ou adiado, o que saiu, e a fonte de cada item. Confira que não há conflito e faça o merge.
+
+## Dia de venda grande
+
+A tarefa roda às 10h45 e às 11h45. Quando abre a venda de um artista muito famoso com uma ou poucas datas no Brasil, é comum esgotar e abrir data extra no mesmo dia (como no AC/DC em São Paulo). Por isso:
+
+- Em toda execução, veja se hoje ou amanhã há `ns` de um artista desse porte.
+- Se houver, e você tiver a ferramenta de agendar tarefas, agende verificações extras de uma vez só: 1 hora e 3 horas depois da abertura da venda, com foco nesse artista (esgotou? abriu data extra? mudou a venda?). No máximo 3 verificações extras por dia, sem repetir horário já agendado. Cada uma segue este mesmo arquivo.
+- Se não tiver como agendar, diga na postagem qual venda grande vem aí e o horário, para Bernardo pedir o reforço.
+- Data extra só entra com anúncio oficial (bilheteria, produtora ou artista). Ela gera aviso no celular de quem segue o artista.
