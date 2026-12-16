@@ -526,8 +526,9 @@ const longDate = s => { const d = pd(s); return `${SEM[d.getDay()]}, ${d.getDate
 const VT = {estadio:"Estádio",arena:"Arena",casa_de_show:"Casa de show",festival:"Festival",outro:"Outro"};
 const SALE = {a_venda:["À venda","t-venda"],em_breve:["Abre em breve","t-breve"],esgotado:["Esgotado","t-esg"],sem_venda:["Sem venda","t-sem"],desconhecido:["A confirmar","t-desc"]};
 const KEY = "ppv-app-v1";
-let S = {city:"", follows:["Alanis Morissette","Foo Fighters"], saved:[], watch:[], votes:[], extra:[], plan:"Grátis", bill:"anual", read:[], prefs:{anuncio:true,prevenda:true,boato:true,whats:false}, theme:""};
+let S = {city:"", follows:["Alanis Morissette","Foo Fighters"], saved:[], watch:[], votes:[], extra:[], plan:"Grátis", bill:"anual", read:[], prefs:{anuncio:true,prevenda:true,boato:true,extra:false}, theme:""};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+if (S.plan === "Fã+") S.plan = "Fã";
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const toast = t => { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("on"), 2200); };
 
@@ -686,7 +687,7 @@ $("#ask").addEventListener("submit", e => {
 });
 
 /* Perfil */
-const PREFS = [["anuncio","Novo show anunciado","Dos artistas que você segue"],["prevenda","Lembrete de pré-venda","Na véspera e 1 hora antes, com o cartão exigido"],["boato","Boato esquentou","Quando um boato que você vigia fica quente"],["whats","Alertas no WhatsApp","Além da notificação no celular","Fã+"]];
+const PREFS = [["anuncio","Novo show anunciado","Dos artistas que você segue"],["prevenda","Lembrete de pré-venda","Na véspera e 1 hora antes, com o cartão exigido"],["boato","Boato esquentou","Quando um boato que você vigia fica quente"],["extra","Data extra e novo lote","Quando abrem mais datas ou ingressos de um show esgotado","Fã"]];
 function renderProfile() {
   $("#fol-list").innerHTML = S.follows.length ? S.follows.map(a => `<span class="fchip">${esc(a)}<button data-unf="${esc(a)}" aria-label="Deixar de seguir ${esc(a)}"><svg><use href="#i-x"/></svg></button></span>`).join("") : `<span class="note" style="margin:0">Você ainda não segue ninguém.</span>`;
   $("#prefs").innerHTML = PREFS.map(([k, t, s, lock]) => `<div class="sw"><span class="tx"><b>${t}${lock ? `<span class="lock">${lock}</span>` : ""}</b><small>${s}</small></span><button class="tg" role="switch" data-pref="${k}" aria-checked="${!!S.prefs[k]}" aria-label="${t}"></button></div>`).join("");
@@ -786,17 +787,16 @@ function openCity() {
     ${[""].concat(cities).map(c => `<button class="chip" data-city="${esc(c)}" aria-pressed="${S.city === c}">${c ? esc(c) : "Todas as cidades"}</button>`).join("")}</div></div>`);
 }
 const PLANS = [
-  {n:"Grátis", m:0, a:0, f:["Agenda completa e boatos","Com anúncios","Alertas de até 3 artistas","Voto no Quero que venha"]},
-  {n:"Fã", m:7.9, a:59.9, best:true, f:["Sem anúncios","Artistas ilimitados","Aviso no minuto do anúncio","Lembrete de pré-venda com o cartão exigido","Alerta de boato quente"]},
-  {n:"Fã+", m:12.9, a:99.9, f:["Tudo do Fã, sem anúncios","Alertas no WhatsApp","Data extra e ingresso devolvido","Alerta antigolpe e revenda oficial"]}
+  {n:"Grátis", m:0, a:0, f:["Agenda, boatos, guias e votação","Alerta antigolpe e revenda oficial","Alertas de até 3 artistas","Com anúncios"]},
+  {n:"Fã", m:4.9, a:39.9, best:true, f:["Sem anúncios","Artistas ilimitados","Aviso no minuto do anúncio","Lembrete de pré-venda com o cartão exigido","Aviso de data extra e de novo lote","Alerta de boato quente"]}
 ];
 const brl = v => v.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
 function openPlans() {
   const b = S.bill;
   openSheet(head("Planos") + `<div class="sh-body"><div class="bill" role="group" aria-label="Cobrança"><button data-bill="mensal" aria-pressed="${b === "mensal"}">Mensal</button><button data-bill="anual" aria-pressed="${b === "anual"}">Anual</button></div>
-    <p class="save">${b === "anual" ? "Anual sai até 37% mais barato" : "Mude para o anual e economize até 37%"}</p>
-    ${PLANS.map(p => `<button class="pl" data-plan="${p.n}" aria-pressed="${S.plan === p.n}"><span class="top2"><h3>${p.n} ${p.best ? `<span class="badge">Mais escolhido</span>` : ""}</h3><span class="pr">${p.m ? brl(b === "anual" ? p.a : p.m) : "R$ 0"}<small>${p.m ? (b === "anual" ? "/ano" : "/mês") : ""}</small></span></span>
-      <p class="per">${p.m ? (b === "anual" ? `Sai a ${brl(p.a / 12)} por mês` : "Cancele quando quiser") : "Pra sempre, sem cartão"}</p><ul>${p.f.map(f => `<li>${f}</li>`).join("")}</ul></button>`).join("")}
+    <p class="save">${b === "anual" ? "No anual sai 32% mais barato" : "Mude para o anual e economize 32%"}</p>
+    ${PLANS.map(p => `<button class="pl" data-plan="${p.n}" aria-pressed="${S.plan === p.n}"><span class="top2"><h3>${p.n} ${p.best ? `<span class="badge">Recomendado</span>` : ""}</h3><span class="pr">${p.m ? brl(b === "anual" ? p.a : p.m) : "R$ 0"}<small>${p.m ? (b === "anual" ? "/ano" : "/mês") : ""}</small></span></span>
+      <p class="per">${p.m ? (b === "anual" ? `Sai a ${brl(Math.ceil(p.a / 12 * 100) / 100)} por mês` : "Cancele quando quiser") : "Pra sempre, sem cartão"}</p><ul>${p.f.map(f => `<li>${f}</li>`).join("")}</ul></button>`).join("")}
     <p class="fine">Preços de lançamento, em teste. Escolher um plano agora não gera cobrança.</p></div>`);
 }
 $$("[data-open=plans]").forEach(b => b.addEventListener("click", openPlans));
@@ -815,12 +815,12 @@ document.addEventListener("click", e => {
   if (ds.watch) { const id = +ds.watch; S.watch = S.watch.includes(id) ? S.watch.filter(x => x !== id) : S.watch.concat(id); save(); const on = S.watch.includes(id);
     $$(`[data-watch="${id}"]`).forEach(b => { b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Vou ser avisado" : "Avisar se confirmar"; }); toast(on ? "Você será avisado se confirmar" : "Aviso desligado"); return; }
   if (ds.vote) { const k = norm(ds.vote); S.votes = S.votes.includes(k) ? S.votes.filter(x => x !== k) : S.votes.concat(k); save(); renderVotes(); return; }
-  if (ds.pref) { if (ds.pref === "whats" && S.plan !== "Fã+") { toast("Alertas no WhatsApp são do plano Fã+"); return openPlans(); } S.prefs[ds.pref] = !S.prefs[ds.pref]; save(); t.setAttribute("aria-checked", String(S.prefs[ds.pref])); return; }
+  if (ds.pref) { if (ds.pref === "extra" && S.plan !== "Fã") { toast("Aviso de data extra é do plano Fã"); return openPlans(); } S.prefs[ds.pref] = !S.prefs[ds.pref]; save(); t.setAttribute("aria-checked", String(S.prefs[ds.pref])); return; }
   if (ds.themeSet !== undefined) { S.theme = ds.themeSet; save(); applyTheme(); renderProfile(); return; }
   if (ds.close !== undefined) { closeSheet(); return; }
   if (ds.city !== undefined) { S.city = ds.city; save(); closeSheet(); renderHome(); renderGuides(); toast(S.city ? `Destaques de ${S.city}` : "Mostrando todas as cidades"); return; }
   if (ds.bill) { S.bill = ds.bill; save(); openPlans(); return; }
-  if (ds.plan) { S.plan = ds.plan; setTimeout(fillAdsense, 50); if (S.plan === "Grátis" && S.follows.length > 3) S.follows = S.follows.slice(0, 3); if (S.plan !== "Fã+") S.prefs.whats = false; save(); renderAll(); openPlans(); toast(`Plano ${S.plan} escolhido (sem cobrança, em teste)`); return; }
+  if (ds.plan) { S.plan = ds.plan; setTimeout(fillAdsense, 50); if (S.plan === "Grátis" && S.follows.length > 3) S.follows = S.follows.slice(0, 3); if (S.plan !== "Fã") S.prefs.extra = false; save(); renderAll(); openPlans(); toast(`Plano ${S.plan} escolhido (sem cobrança, em teste)`); return; }
   if (ds.share) { const x = byId(+ds.share); const txt = `${x.a} no Brasil: ${longDate(x.d)}, ${where(x)}.${x.tp ? " Ingressos na " + x.tp + "." : ""} Vi no Pago Pra Ver.`;
     const ok = () => $("#copied").textContent = "Copiado! É só colar na conversa.";
     try { navigator.clipboard.writeText(txt).then(ok, () => $("#copied").textContent = txt); } catch (err) { $("#copied").textContent = txt; } return; }
@@ -851,7 +851,7 @@ function prodBlock() {
 const showAds = () => S.plan === "Grátis";
 function houseAds() {
   const a = [
-    {ic:"i-bell", t:"Sem anúncios e com aviso de pré-venda", s:"Plano Fã por R$ 4,99 por mês no anual", cta:"Ver planos", act:"plans"}
+    {ic:"i-bell", t:"Sem anúncios e com aviso de pré-venda", s:"Plano Fã por R$ 3,33 por mês no anual", cta:"Ver planos", act:"plans"}
   ];
   if (!isStandalone()) a.push({ic:"i-home", t:"Instale o Pago Pra Ver", s:"Abra direto da tela inicial, como um app", cta:"Instalar", act:"install"});
   prodsOn().slice(0, 3).forEach(p => a.push({ic:"i-star", t:p.n + " para o show", s:p.d, cta:"Ver oferta", url:p.u}));
