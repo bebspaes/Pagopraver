@@ -1101,7 +1101,7 @@ function carousel(el, dotsEl, every) {
   // animação própria: desliga o encaixe (scroll-snap) durante o movimento, porque alguns
   // celulares Android cancelam a rolagem suave feita por código em listas com encaixe
   let anim = 0;
-  function glide(target) {
+  function glide(target, force) {
     cancelAnimationFrame(anim);
     const from = el.scrollLeft, dist = target - from;
     el.style.scrollSnapType = "none"; el.style.scrollBehavior = "auto";
@@ -1111,21 +1111,29 @@ function carousel(el, dotsEl, every) {
     const step = now => {
       const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       el.scrollLeft = from + dist * e;
-      if (k < 1 && Date.now() >= pausedUntil) anim = requestAnimationFrame(step); else if (k >= 1) done(); else { el.style.scrollSnapType = ""; el.style.scrollBehavior = ""; }
+      if (k < 1 && (force || Date.now() >= pausedUntil)) anim = requestAnimationFrame(step); else if (k >= 1) done(); else { el.style.scrollSnapType = ""; el.style.scrollBehavior = ""; }
     };
     anim = requestAnimationFrame(step);
   }
   const hold = () => { pausedUntil = Date.now() + 7000; cancelAnimationFrame(anim); el.style.scrollSnapType = ""; el.style.scrollBehavior = ""; };
   ["pointerdown", "touchstart", "wheel", "focusin", "keydown"].forEach(ev => el.addEventListener(ev, hold, {passive: true}));
   el.addEventListener("pointermove", e => { if (e.pointerType === "mouse") pausedUntil = Date.now() + 3000; }, {passive: true});
+  // no fim da lista, mais um arraste para a esquerda volta ao primeiro cartão
+  let sx = 0, sy = 0, startEnd = false;
+  const atEndNow = () => el.scrollLeft >= el.scrollWidth - el.clientWidth - 4;
+  el.addEventListener("touchstart", e => { const p = e.touches[0]; sx = p.clientX; sy = p.clientY; startEnd = atEndNow(); }, {passive: true});
+  el.addEventListener("touchend", e => {
+    const p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy;
+    if (startEnd && atEndNow() && dx < -40 && Math.abs(dx) > Math.abs(dy) * 1.5) setTimeout(() => glide(0, true), 60);
+  }, {passive: true});
   let t; el.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(dots, 80); }, {passive: true});
   new MutationObserver(() => { el.scrollLeft = 0; setTimeout(dots, 50); }).observe(el, {childList: true});
   window.addEventListener("resize", dots);
   setInterval(next, reduce ? every + 1500 : every);
   setTimeout(dots, 300);
 }
-carousel($("#sale-rail"), $("#sale-dots"), 5000);
-carousel($("#near-row"), $("#near-dots"), 3500);
+carousel($("#sale-rail"), $("#sale-dots"), 2500);
+carousel($("#near-row"), $("#near-dots"), 1750);
 
 
 /* Afiliado de guarda-volumes (Radical Storage, via Travelpayouts) */
