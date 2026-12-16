@@ -1,6 +1,7 @@
 // Servidor do Pago Pra Ver na Cloudflare.
 // - Serve o site (pasta public/) e responde às rotas /api/*.
 // - Guarda os aparelhos que ativaram notificações (Durable Object com SQLite).
+// - Assinaturas do plano Fã pelo Mercado Pago (o token fica num segredo da Cloudflare: MP_ACCESS_TOKEN).
 // - A cada 10 minutos lê a agenda do próprio site, vê o que mudou e envia avisos (Web Push).
 //
 // As notificações vão sem conteúdo: o celular acorda e busca as mensagens em /api/inbox.
@@ -40,6 +41,10 @@ export class Store extends DurableObject {
       n INTEGER PRIMARY KEY AUTOINCREMENT, sub TEXT, title TEXT, body TEXT, url TEXT,
       created INTEGER, pushed INTEGER DEFAULT 0, fetched INTEGER DEFAULT 0)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS accounts (
+      uid TEXT PRIMARY KEY, code TEXT, email TEXT, bill TEXT, mp_id TEXT, status TEXT,
+      until INTEGER DEFAULT 0, next TEXT, created INTEGER, checked INTEGER DEFAULT 0)`);
+    try { this.sql.exec("ALTER TABLE subs ADD COLUMN uid TEXT"); } catch (e) {}
   }
 
   get(k) { const r = this.sql.exec("SELECT v FROM kv WHERE k = ?", k).toArray(); return r.length ? JSON.parse(r[0].v) : null; }
@@ -100,17 +105,19 @@ export class Store extends DurableObject {
     if (!b || typeof b.id !== "string") throw new Error("id ausente");
     const clip = (a, n) => Array.isArray(a) ? a.slice(0, n).map(x => String(x).slice(0, 80)) : [];
     const prefs = b.prefs && typeof b.prefs === "object" ? b.prefs : {};
-    const plan = b.plan === "Fã" ? "Fã" : "Grátis";
+    // o plano vem da assinatura guardada aqui no servidor, nunca do que o app diz
+    const uid = typeof b.uid === "string" ? b.uid.slice(0, 64) : null;
+    const plan = this.planOf(uid);
     let follows = clip(b.follows, 200);
     if (plan === "Grátis") follows = follows.slice(0, 3);
-    const r = this.sql.exec("UPDATE subs SET follows = ?, prefs = ?, plan = ?, watch = ?, updated = ? WHERE id = ?",
+    const r = this.sql.exec("UPDATE subs SET follows = ?, prefs = ?, plan = ?, watch = ?, uid = ?, updated = ? WHERE id = ?",
       JSON.stringify(follows), JSON.stringify({ anuncio: !!prefs.anuncio, prevenda: !!prefs.prevenda, boato: !!prefs.boato, extra: !!prefs.extra }),
-      plan, JSON.stringify(clip(b.watch, 200)), Date.now(), b.id);
+      plan, JSON.stringify(clip(b.watch, 200)), uid, Date.now(), b.id);
     return { ok: r.rowsWritten > 0 };
   }
   removeSub(id) { this.sql.exec("DELETE FROM subs WHERE id = ?", id); this.sql.exec("DELETE FROM outbox WHERE sub = ?", id); return { ok: true }; }
   subsAll() {
-    return this.sql.exec("SELECT * FROM subs").toArray().map(r => ({ ...r, follows: JSON.parse(r.follows || "[]"), prefs: JSON.parse(r.prefs || "{}"), watch: JSON.parse(r.watch || "[]") }));
+    return this.sql.exec("SELECT * FROM subs").toArray().map(r => ({ ...r, plan: this.planOf(r.uid), follows: JSON.parse(r.follows || "[]"), prefs: JSON.parse(r.prefs || "{}"), watch: JSON.parse(r.watch || "[]") }));
   }
 
   // ---------- Mensagens ----------
@@ -143,6 +150,98 @@ export class Store extends DurableObject {
     this.queue(id, "Pago Pra Ver", "Notificações ativadas! Você vai ser avisado quando seus artistas anunciarem shows.", "/#perfil");
     this.sql.exec("UPDATE outbox SET pushed = 1 WHERE sub = ? AND pushed = 0", id);
     return { result: await this.sendPush(s) };
+  }
+
+  // ---------- Assinaturas (Mercado Pago) ----------
+  acct(uid) { return uid ? this.sql.exec("SELECT * FROM accounts WHERE uid = ?", uid).toArray()[0] || null : null; }
+  planOf(uid) {
+    const a = this.acct(uid);
+    if (!a) return "Grátis";
+    if (a.status === "authorized") return "Fã";
+    return a.until > Date.now() ? "Fã" : "Grátis"; // cancelada: vale até o fim do período pago
+  }
+  async mp(path, method = "GET", body) {
+    const token = this.env.MP_ACCESS_TOKEN;
+    if (!token) throw new Error("pagamento ainda não configurado");
+    const r = await fetch((this.env.MP_API || "https://api.mercadopago.com") + path, {
+      method, headers: { Authorization: "Bearer " + token, "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error("Mercado Pago: " + (j.message || r.status));
+    return j;
+  }
+  applyPre(p) {
+    // grava o que o Mercado Pago diz sobre a assinatura
+    const a = this.acct(String(p.external_reference || ""));
+    if (!a) return null;
+    const next = p.next_payment_date || null;
+    let until = a.until || 0;
+    if (p.status === "authorized" && next) until = Date.parse(next) || until;
+    this.sql.exec("UPDATE accounts SET mp_id = ?, status = ?, next = ?, until = ?, checked = ? WHERE uid = ?",
+      String(p.id), String(p.status || ""), next, until, Date.now(), a.uid);
+    return this.acct(a.uid);
+  }
+  async refresh(a, force) {
+    if (!a || !a.mp_id) return a;
+    const age = Date.now() - (a.checked || 0);
+    const wait = a.status === "authorized" ? 12 * 3600e3 : 60e3;
+    if (!force && age < wait) return a;
+    try { return this.applyPre(await this.mp("/preapproval/" + encodeURIComponent(a.mp_id))) || a; } catch (e) { return a; }
+  }
+  view(a) {
+    const plan = this.planOf(a.uid);
+    const [u, d] = String(a.email).split("@");
+    return { uid: a.uid, code: a.code, plan, status: a.status, bill: a.bill, next: a.next, until: a.until || 0,
+      email: (u.length > 2 ? u.slice(0, 2) + "•••" : u) + "@" + (d || "") };
+  }
+  async checkout(b) {
+    const email = String(b.email || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) throw new Error("e-mail inválido");
+    const bill = b.bill === "mensal" ? "mensal" : "anual";
+    let a = this.acct(typeof b.uid === "string" ? b.uid : "");
+    if (a && this.planOf(a.uid) === "Fã" && a.status === "authorized") return { ...this.view(a), url: null, already: true };
+    const now = Date.now();
+    if (!a) {
+      const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), x => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x % 32]).join("");
+      a = { uid: crypto.randomUUID(), code };
+      this.sql.exec("INSERT INTO accounts (uid, code, email, bill, status, created) VALUES (?, ?, ?, ?, 'novo', ?)", a.uid, a.code, email, bill, now);
+    } else {
+      this.sql.exec("UPDATE accounts SET email = ?, bill = ? WHERE uid = ?", email, bill, a.uid);
+    }
+    const p = await this.mp("/preapproval", "POST", {
+      reason: `Pago Pra Ver - plano Fã ${bill}`,
+      external_reference: a.uid,
+      payer_email: email,
+      auto_recurring: { frequency: bill === "anual" ? 12 : 1, frequency_type: "months", transaction_amount: bill === "anual" ? 39.9 : 4.9, currency_id: "BRL" },
+      back_url: "https://pagopravershows.com.br/?mp=volta",
+      status: "pending"
+    });
+    this.sql.exec("UPDATE accounts SET mp_id = ?, status = ?, checked = ? WHERE uid = ?", String(p.id), String(p.status || "pending"), now, a.uid);
+    return { ...this.view(this.acct(a.uid)), url: p.init_point };
+  }
+  async webhook(id) {
+    if (!id) return { ok: true };
+    const p = await this.mp("/preapproval/" + encodeURIComponent(id));
+    const a = this.applyPre(p);
+    return { ok: true, found: !!a };
+  }
+  async me(uid, force) {
+    const a = await this.refresh(this.acct(uid), force);
+    if (!a) throw new Error("assinatura não encontrada");
+    return this.view(a);
+  }
+  async restore(b) {
+    const email = String(b.email || "").trim().toLowerCase(), code = String(b.code || "").trim().toUpperCase();
+    const a = this.sql.exec("SELECT * FROM accounts WHERE email = ? AND code = ? ORDER BY created DESC LIMIT 1", email, code).toArray()[0];
+    if (!a) throw new Error("não achei assinatura com esse e-mail e código");
+    return this.view(await this.refresh(a, true));
+  }
+  async cancel(uid) {
+    const a = this.acct(uid);
+    if (!a || !a.mp_id) throw new Error("assinatura não encontrada");
+    const p = await this.mp("/preapproval/" + encodeURIComponent(a.mp_id), "PUT", { status: "cancelled" });
+    this.applyPre(p);
+    return this.view(this.acct(uid));
   }
 
   // ---------- Verificação periódica da agenda ----------
@@ -226,8 +325,22 @@ export default {
         const ep = url.searchParams.get("endpoint");
         return json(ep ? await st.inboxByEndpoint(ep) : await st.inbox(url.searchParams.get("id") || ""));
       }
+      if (url.pathname === "/api/me") return json(await st.me(url.searchParams.get("uid") || "", url.searchParams.get("force") === "1"));
+      if (url.pathname === "/api/mp/webhook") {
+        // o Mercado Pago avisa que uma assinatura mudou; o status é sempre conferido na API dele
+        const body = await request.json().catch(() => ({}));
+        const type = body.type || body.topic || url.searchParams.get("type") || url.searchParams.get("topic");
+        const id = (body.data && body.data.id) || url.searchParams.get("data.id") || url.searchParams.get("id");
+        if (type === "subscription_preapproval" || type === "preapproval") {
+          try { await st.webhook(String(id || "")); } catch (e) { console.log("webhook", String(e)); }
+        }
+        return json({ ok: true });
+      }
       if (request.method !== "POST") return json({ error: "método não permitido" }, 405);
       const body = await request.json().catch(() => ({}));
+      if (url.pathname === "/api/checkout") return json(await st.checkout(body));
+      if (url.pathname === "/api/restore") return json(await st.restore(body));
+      if (url.pathname === "/api/cancel") return json(await st.cancel(String(body.uid || "")));
       if (url.pathname === "/api/subscribe") return json(await st.subscribe(body));
       if (url.pathname === "/api/update") return json(await st.update(body));
       if (url.pathname === "/api/unsubscribe") return json(await st.removeSub(String(body.id || "")));

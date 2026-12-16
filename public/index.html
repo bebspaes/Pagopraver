@@ -424,6 +424,10 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 .pl ul{margin:0;padding-left:18px;color:var(--mut);font-size:.9rem}
 .pl .badge{background:var(--y);color:var(--yk);font-size:.7rem;font-weight:800;border-radius:6px;padding:3px 7px;vertical-align:3px}
 .fine{color:var(--mut);font-size:.8rem;margin:12px 0 0}
+.fld{display:block;margin:12px 0 0}.fld span{display:block;font-weight:800;font-size:.85rem;margin-bottom:6px}.fld input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;background:var(--bg);color:var(--ink);min-height:46px}
+.codebox{font:900 1.6rem/1 ui-monospace,monospace;letter-spacing:.18em;background:var(--card2);border-radius:12px;padding:14px;text-align:center;margin:10px 0}
+.linkbtn{background:none;border:0;color:var(--ink);text-decoration:underline;font-weight:800;padding:10px 0;font-size:.9rem}
+.err{color:#e0115f;font-weight:700;font-size:.88rem;margin:10px 0 0;min-height:1em}
 .toast{position:fixed;left:50%;bottom:calc(var(--nav) + 16px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:80;background:var(--ink);color:var(--bg);font-weight:700;border-radius:999px;padding:12px 18px;opacity:0;pointer-events:none;transition:all .25s;max-width:calc(100% - 32px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (min-width:900px){.toast{bottom:24px}}
@@ -539,6 +543,7 @@ const KEY = "ppv-app-v1";
 let S = {city:"", follows:["Alanis Morissette","Foo Fighters"], saved:[], watch:[], votes:[], extra:[], plan:"Grátis", bill:"anual", read:[], prefs:{anuncio:true,prevenda:true,boato:true,extra:false}, theme:""};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 if (S.plan === "Fã+") S.plan = "Fã";
+if (!S.acct && S.plan !== "Grátis") S.plan = "Grátis"; // o Fã agora só vale com assinatura paga
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (typeof pushSync === "function") pushSync(); };
 const toast = t => { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("on"), 2200); };
 
@@ -702,7 +707,7 @@ function renderProfile() {
   $("#fol-list").innerHTML = S.follows.length ? S.follows.map(a => `<span class="fchip">${esc(a)}<button data-unf="${esc(a)}" aria-label="Deixar de seguir ${esc(a)}"><svg><use href="#i-x"/></svg></button></span>`).join("") : `<span class="note" style="margin:0">Você ainda não segue ninguém.</span>`;
   $("#prefs").innerHTML = PREFS.map(([k, t, s, lock]) => `<div class="sw"><span class="tx"><b>${t}${lock ? `<span class="lock">${lock}</span>` : ""}</b><small>${s}</small></span><button class="tg" role="switch" data-pref="${k}" aria-checked="${!!S.prefs[k] && (!lock || S.plan === "Fã")}" aria-label="${t}"></button></div>`).join("");
   $("#plan-name").textContent = S.plan;
-  $("#plan-sub").textContent = S.plan === "Grátis" ? "Alertas de até 3 artistas" : `Cobrança ${S.bill} · em teste, sem cobrança`;
+  $("#plan-sub").textContent = planSub();
   $$("[data-theme-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeSet === S.theme)));
 }
 function follow(a) {
@@ -807,7 +812,91 @@ function openPlans() {
     <p class="save">${b === "anual" ? "No anual sai 32% mais barato" : "Mude para o anual e economize 32%"}</p>
     ${PLANS.map(p => `<button class="pl" data-plan="${p.n}" aria-pressed="${S.plan === p.n}"><span class="top2"><h3>${p.n} ${p.best ? `<span class="badge">Recomendado</span>` : ""}</h3><span class="pr">${p.m ? brl(b === "anual" ? p.a : p.m) : "R$ 0"}<small>${p.m ? (b === "anual" ? "/ano" : "/mês") : ""}</small></span></span>
       <p class="per">${p.m ? (b === "anual" ? `Sai a ${brl(Math.ceil(p.a / 12 * 100) / 100)} por mês` : "Cancele quando quiser") : "Pra sempre, sem cartão"}</p><ul>${p.f.map(f => `<li>${f}</li>`).join("")}</ul></button>`).join("")}
-    <p class="fine">Preços de lançamento, em teste. Escolher um plano agora não gera cobrança.</p></div>`);
+    <p class="fine">Pagamento pelo Mercado Pago, no cartão de crédito. Renova sozinho e você cancela quando quiser, aqui no app.</p>
+    ${S.plan === "Fã" ? "" : `<button class="linkbtn" type="button" data-sub="restore">Já sou assinante</button>`}</div>`);
+}
+/* ===== Assinatura (Mercado Pago) ===== */
+const fmtD = t => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleDateString("pt-BR"); };
+function planSub() {
+  if (S.plan !== "Fã" || !S.acct) return "Alertas de até 3 artistas";
+  const a = S.acct, per = a.bill === "mensal" ? "Mensal" : "Anual";
+  if (a.status === "authorized") return `${per}${a.next ? " · renova em " + fmtD(a.next) : ""}`;
+  return `${per} · cancelado, vale até ${fmtD(a.until)}`;
+}
+const api = (path, body) => fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : {})
+  .then(r => r.json()).then(j => { if (j.error) throw new Error(j.error); return j; });
+function applyMe(j) {
+  S.acct = {uid: j.uid, code: j.code, email: j.email, status: j.status, bill: j.bill, next: j.next, until: j.until};
+  S.plan = j.plan; if (j.bill) S.bill = j.bill;
+  if (S.plan !== "Fã") S.prefs.extra = false;
+  save(); renderAll(); setTimeout(fillAdsense, 50);
+}
+function openCheckout() {
+  const b = S.bill, p = PLANS[1];
+  openSheet(head("Assinar o Fã") + `<div class="sh-body">
+    <p class="sub" style="margin:0">${b === "anual" ? `${brl(p.a)} por ano (sai a ${brl(Math.ceil(p.a / 12 * 100) / 100)} por mês)` : `${brl(p.m)} por mês`}. <button class="linkbtn" type="button" data-bill="${b === "anual" ? "mensal" : "anual"}" data-then="checkout">Prefiro o ${b === "anual" ? "mensal" : "anual"}</button></p>
+    <label class="fld"><span>Seu e-mail do Mercado Pago</span><input id="co-mail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" value="${esc(S.email || "")}"></label>
+    <p class="fine" style="margin-top:8px">Use o mesmo e-mail da sua conta no Mercado Pago. Se não tiver conta, dá para criar na hora.</p>
+    <p class="err" id="co-err"></p>
+    <div class="row2"><button class="btn btn-y" type="button" id="co-go">Ir para o pagamento</button></div>
+    <p class="fine">Você termina o pagamento no site do Mercado Pago e volta para cá. O plano Fã é liberado assim que o pagamento for aprovado.</p></div>`);
+  $("#co-go").onclick = async () => {
+    const email = $("#co-mail").value.trim(), btn = $("#co-go");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("#co-err").textContent = "Confira o e-mail."; return; }
+    btn.disabled = true; btn.textContent = "Abrindo o Mercado Pago…"; $("#co-err").textContent = "";
+    try {
+      const j = await api("/api/checkout", {email, bill: S.bill, uid: S.acct && S.acct.uid});
+      S.email = email; S.acct = {...(S.acct || {}), uid: j.uid, code: j.code, email: j.email, status: j.status, bill: j.bill};
+      save();
+      if (j.already) { applyMe(j); closeSheet(); toast("Você já é Fã"); return; }
+      location.href = j.url;
+    } catch (e) {
+      $("#co-err").textContent = /configurado/.test(e.message) ? "Os pagamentos abrem em breve. Tente de novo mais tarde." : "Não deu certo agora: " + e.message;
+      btn.disabled = false; btn.textContent = "Ir para o pagamento";
+    }
+  };
+}
+function openRestore() {
+  openSheet(head("Já sou assinante") + `<div class="sh-body">
+    <p class="sub" style="margin:0">Trocou de celular ou limpou o navegador? Digite o e-mail da assinatura e o código que aparece no seu Perfil.</p>
+    <label class="fld"><span>E-mail</span><input id="rs-mail" type="email" inputmode="email" autocomplete="email"></label>
+    <label class="fld"><span>Código de assinante</span><input id="rs-code" autocapitalize="characters" maxlength="6" placeholder="EX: K7M2QA"></label>
+    <p class="err" id="rs-err"></p>
+    <div class="row2"><button class="btn btn-y" type="button" id="rs-go">Recuperar plano</button></div>
+    <p class="fine">Perdeu o código? Escreva para contato@pagopravershows.com.br com o e-mail da assinatura.</p></div>`);
+  $("#rs-go").onclick = async () => {
+    try { applyMe(await api("/api/restore", {email: $("#rs-mail").value, code: $("#rs-code").value})); closeSheet(); toast(S.plan === "Fã" ? "Plano Fã recuperado" : "Assinatura encontrada, mas não está ativa"); }
+    catch (e) { $("#rs-err").textContent = "Não achei. Confira o e-mail e o código."; }
+  };
+}
+function openSub() {
+  const a = S.acct || {}, on = a.status === "authorized";
+  openSheet(head("Sua assinatura") + `<div class="sh-body">
+    <p class="sub" style="margin:0"><b>Plano Fã</b> · ${esc(planSub())}<br>E-mail: ${esc(a.email || "")}</p>
+    <p class="fine" style="margin-top:14px">Seu código de assinante. Guarde: com ele e o e-mail você recupera o plano em outro celular.</p>
+    <div class="codebox">${esc(a.code || "")}</div>
+    <div class="row2"><button class="btn btn-o" type="button" id="sub-copy">Copiar código</button></div>
+    ${on ? `<p class="err" id="sub-err"></p><button class="linkbtn" type="button" id="sub-cancel">Cancelar assinatura</button>` : ""}</div>`);
+  $("#sub-copy").onclick = () => { try { navigator.clipboard.writeText(a.code).then(() => toast("Código copiado")); } catch (e) {} };
+  const c = $("#sub-cancel"); if (!c) return;
+  c.onclick = async () => {
+    if (!c.dataset.sure) { c.dataset.sure = "1"; c.textContent = `Confirmar cancelamento (o Fã continua até ${fmtD(a.next) || "o fim do período pago"})`; return; }
+    c.disabled = true;
+    try { applyMe(await api("/api/cancel", {uid: a.uid})); toast("Assinatura cancelada. Nada mais será cobrado."); openSub(); }
+    catch (e) { $("#sub-err").textContent = "Não consegui cancelar agora. Tente de novo ou cancele no app do Mercado Pago."; c.disabled = false; }
+  };
+}
+function checkMe(back) {
+  if (!S.acct || !S.acct.uid) return;
+  let tries = back ? 8 : 1;
+  const once = () => api(`/api/me?uid=${encodeURIComponent(S.acct.uid)}${back ? "&force=1" : ""}`).then(j => {
+    const was = S.plan; applyMe(j);
+    if (back && j.plan === "Fã" && was !== "Fã") toast("Pagamento aprovado. Bem-vindo ao Fã!");
+    else if (back && j.plan !== "Fã" && --tries > 0) setTimeout(once, 5000);
+    else if (back && j.plan !== "Fã") toast("Pagamento ainda em análise. Assim que aprovar, o Fã é liberado.");
+  }).catch(() => {});
+  if (back) toast("Confirmando o pagamento…");
+  once();
 }
 $$("[data-open=plans]").forEach(b => b.addEventListener("click", openPlans));
 $("#bell-btn").addEventListener("click", openAlerts);
@@ -815,7 +904,7 @@ $("#city-btn").addEventListener("click", openCity);
 
 /* Delegated actions */
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-star],[data-fol],[data-unf],[data-watch],[data-vote],[data-pref],[data-theme-set],[data-close],[data-city],[data-bill],[data-plan],[data-share],[data-show],[data-rumor]");
+  const t = e.target.closest("[data-star],[data-fol],[data-unf],[data-watch],[data-vote],[data-pref],[data-theme-set],[data-close],[data-city],[data-bill],[data-plan],[data-sub],[data-share],[data-show],[data-rumor]");
   if (!t) return;
   const ds = t.dataset;
   if (ds.star) { e.stopPropagation(); const id = +ds.star; S.saved = S.saved.includes(id) ? S.saved.filter(x => x !== id) : S.saved.concat(id); save(); const on = S.saved.includes(id);
@@ -829,8 +918,9 @@ document.addEventListener("click", e => {
   if (ds.themeSet !== undefined) { S.theme = ds.themeSet; save(); applyTheme(); renderProfile(); return; }
   if (ds.close !== undefined) { closeSheet(); return; }
   if (ds.city !== undefined) { S.city = ds.city; save(); closeSheet(); renderHome(); renderGuides(); toast(S.city ? `Destaques de ${S.city}` : "Mostrando todas as cidades"); return; }
-  if (ds.bill) { S.bill = ds.bill; save(); openPlans(); return; }
-  if (ds.plan) { S.plan = ds.plan; setTimeout(fillAdsense, 50); if (S.plan === "Grátis" && S.follows.length > 3) S.follows = S.follows.slice(0, 3); if (S.plan !== "Fã") S.prefs.extra = false; save(); renderAll(); openPlans(); toast(`Plano ${S.plan} escolhido (sem cobrança, em teste)`); return; }
+  if (ds.bill) { S.bill = ds.bill; save(); ds.then === "checkout" ? openCheckout() : openPlans(); return; }
+  if (ds.plan) { if (S.plan === "Fã") return openSub(); if (ds.plan === "Fã") return openCheckout(); closeSheet(); return; }
+  if (ds.sub === "restore") { openRestore(); return; }
   if (ds.share) { const x = byId(+ds.share); const txt = `${x.a} no Brasil: ${longDate(x.d)}, ${where(x)}.${x.tp ? " Ingressos na " + x.tp + "." : ""} Vi no Pago Pra Ver.`;
     const ok = () => $("#copied").textContent = "Copiado! É só colar na conversa.";
     try { navigator.clipboard.writeText(txt).then(ok, () => $("#copied").textContent = txt); } catch (err) { $("#copied").textContent = txt; } return; }
@@ -1057,7 +1147,7 @@ function renderGuides() {
 
 /* ===== Notificações no celular (Web Push) ===== */
 const pushSupported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-function pushPayload() { return {follows: S.follows, prefs: S.prefs, plan: S.plan, watch: S.watch.map(String)}; }
+function pushPayload() { return {follows: S.follows, prefs: S.prefs, uid: S.acct && S.acct.uid, watch: S.watch.map(String)}; }
 let pushT;
 function pushSync() {
   if (!S.pushId) return;
@@ -1127,6 +1217,9 @@ if (pushSupported && S.pushId) {
 function renderAll() { renderPush(); renderGuides(); renderHome(); renderAgenda(); renderRumors(); renderVotes(); renderProfile(); renderAds(); badge(); }
 renderAll();
 go(location.hash.slice(1) || "inicio", false);
+{ const back = new URLSearchParams(location.search).get("mp") === "volta";
+  if (back) { history.replaceState(null, "", "/#perfil"); go("perfil", false); }
+  checkMe(back); }
 }
 </script>
 <script>
