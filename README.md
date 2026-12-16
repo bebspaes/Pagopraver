@@ -65,3 +65,16 @@ Cada artista tem uma entrada, com o nome igual ao da agenda:
 - **instagram / youtube:** só links de perfis oficiais (artista, produtora, festival). Aparecem na ficha do show e só carregam quando a pessoa toca.
 - **foto:** só do Wikimedia Commons, com licença livre. Na página da foto no Commons, toque na imagem e copie o link direto (começa com `https://upload.wikimedia.org/`) para `src`; o autor vai em `credito`, a licença em `licenca` e o endereço da página em `pagina`. A foto aparece só na ficha do show, com o crédito embaixo.
 - Separe as entradas com vírgula e confira as aspas: se o arquivo tiver erro, o app simplesmente ignora a mídia.
+
+## Servidor e notificações (src/worker.js)
+
+O site roda na Cloudflare com um pequeno servidor (`src/worker.js`, configurado em `wrangler.jsonc`):
+
+- **/api/** — cadastro dos aparelhos que ativaram notificações, preferências e caixa de mensagens.
+- **A cada 10 minutos** o servidor lê a agenda do próprio site (`public/index.html`), compara com a última leitura e envia avisos:
+  - show novo de um artista seguido (todos os planos);
+  - data extra de quem já tinha show, lembrete de pré-venda (véspera e 1 hora antes) e boato que esquentou (plano Fã).
+- Os dados ficam num Durable Object com SQLite, dentro da própria conta Cloudflare. As chaves de notificação (VAPID) são geradas e guardadas pelo servidor: não há segredo para configurar.
+- No plano grátis da Cloudflare, cada rodada envia até 40 notificações; o resto vai na rodada seguinte.
+
+Para testar no computador: `npm install` e `npx wrangler dev`.

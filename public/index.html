@@ -348,6 +348,7 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
   </div>
   <div class="box">
     <h2>Avisos</h2>
+    <div class="pushbox" id="push-box"></div>
     <div id="prefs"></div>
   </div>
   <div class="box">
@@ -497,6 +498,15 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 .gcard span{font-size:.82rem;opacity:.75}
 #guide-row{grid-auto-columns:200px}
 </style>
+
+<style>
+.pushbox{display:grid;gap:10px;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--y) 22%,var(--card2));margin-bottom:6px}
+.pushbox b{font-weight:800}
+.pushbox p{margin:0;color:var(--mut);font-size:.88rem}
+.pushbox .row2{display:flex;gap:8px;flex-wrap:wrap}
+.pushbox .btn{min-height:44px;padding:10px 16px}
+.pushbox.on{background:color-mix(in srgb,var(--green) 14%,var(--card2))}
+</style>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1"></div>
 
@@ -529,7 +539,7 @@ const KEY = "ppv-app-v1";
 let S = {city:"", follows:["Alanis Morissette","Foo Fighters"], saved:[], watch:[], votes:[], extra:[], plan:"Grátis", bill:"anual", read:[], prefs:{anuncio:true,prevenda:true,boato:true,extra:false}, theme:""};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 if (S.plan === "Fã+") S.plan = "Fã";
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (typeof pushSync === "function") pushSync(); };
 const toast = t => { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("on"), 2200); };
 
 const shows = DATA.filter(x => x.st === "confirmado" && x.d && pd(x.d) >= new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()));
@@ -687,10 +697,10 @@ $("#ask").addEventListener("submit", e => {
 });
 
 /* Perfil */
-const PREFS = [["anuncio","Novo show anunciado","Dos artistas que você segue"],["prevenda","Lembrete de pré-venda","Na véspera e 1 hora antes, com o cartão exigido"],["boato","Boato esquentou","Quando um boato que você vigia fica quente"],["extra","Data extra e novo lote","Quando abrem mais datas ou ingressos de um show esgotado","Fã"]];
+const PREFS = [["anuncio","Novo show anunciado","Dos artistas que você segue"],["prevenda","Lembrete de pré-venda","Na véspera e 1 hora antes, com o cartão exigido","Fã"],["boato","Boato esquentou","Quando um boato que você vigia fica quente","Fã"],["extra","Data extra e novo lote","Quando abrem mais datas ou ingressos de um show esgotado","Fã"]];
 function renderProfile() {
   $("#fol-list").innerHTML = S.follows.length ? S.follows.map(a => `<span class="fchip">${esc(a)}<button data-unf="${esc(a)}" aria-label="Deixar de seguir ${esc(a)}"><svg><use href="#i-x"/></svg></button></span>`).join("") : `<span class="note" style="margin:0">Você ainda não segue ninguém.</span>`;
-  $("#prefs").innerHTML = PREFS.map(([k, t, s, lock]) => `<div class="sw"><span class="tx"><b>${t}${lock ? `<span class="lock">${lock}</span>` : ""}</b><small>${s}</small></span><button class="tg" role="switch" data-pref="${k}" aria-checked="${!!S.prefs[k]}" aria-label="${t}"></button></div>`).join("");
+  $("#prefs").innerHTML = PREFS.map(([k, t, s, lock]) => `<div class="sw"><span class="tx"><b>${t}${lock ? `<span class="lock">${lock}</span>` : ""}</b><small>${s}</small></span><button class="tg" role="switch" data-pref="${k}" aria-checked="${!!S.prefs[k] && (!lock || S.plan === "Fã")}" aria-label="${t}"></button></div>`).join("");
   $("#plan-name").textContent = S.plan;
   $("#plan-sub").textContent = S.plan === "Grátis" ? "Alertas de até 3 artistas" : `Cobrança ${S.bill} · em teste, sem cobrança`;
   $$("[data-theme-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeSet === S.theme)));
@@ -815,7 +825,7 @@ document.addEventListener("click", e => {
   if (ds.watch) { const id = +ds.watch; S.watch = S.watch.includes(id) ? S.watch.filter(x => x !== id) : S.watch.concat(id); save(); const on = S.watch.includes(id);
     $$(`[data-watch="${id}"]`).forEach(b => { b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Vou ser avisado" : "Avisar se confirmar"; }); toast(on ? "Você será avisado se confirmar" : "Aviso desligado"); return; }
   if (ds.vote) { const k = norm(ds.vote); S.votes = S.votes.includes(k) ? S.votes.filter(x => x !== k) : S.votes.concat(k); save(); renderVotes(); return; }
-  if (ds.pref) { if (ds.pref === "extra" && S.plan !== "Fã") { toast("Aviso de data extra é do plano Fã"); return openPlans(); } S.prefs[ds.pref] = !S.prefs[ds.pref]; save(); t.setAttribute("aria-checked", String(S.prefs[ds.pref])); return; }
+  if (ds.pref) { const lk = (PREFS.find(x => x[0] === ds.pref) || [])[3]; if (lk === "Fã" && S.plan !== "Fã") { toast("Esse aviso é do plano Fã"); return openPlans(); } S.prefs[ds.pref] = !S.prefs[ds.pref]; save(); t.setAttribute("aria-checked", String(S.prefs[ds.pref])); return; }
   if (ds.themeSet !== undefined) { S.theme = ds.themeSet; save(); applyTheme(); renderProfile(); return; }
   if (ds.close !== undefined) { closeSheet(); return; }
   if (ds.city !== undefined) { S.city = ds.city; save(); closeSheet(); renderHome(); renderGuides(); toast(S.city ? `Destaques de ${S.city}` : "Mostrando todas as cidades"); return; }
@@ -1044,7 +1054,77 @@ function renderGuides() {
   $("#guide-row").innerHTML = vs.map(v => `<a class="gcard" href="/guias/${GUIAS[v]}.html"><small>${esc(GUIA_CIDADE[v])}</small><b>${esc(v)}</b><span>Como chegar e onde ficar</span></a>`).join("");
 }
 
-function renderAll() { renderGuides(); renderHome(); renderAgenda(); renderRumors(); renderVotes(); renderProfile(); renderAds(); badge(); }
+
+/* ===== Notificações no celular (Web Push) ===== */
+const pushSupported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+function pushPayload() { return {follows: S.follows, prefs: S.prefs, plan: S.plan, watch: S.watch.map(String)}; }
+let pushT;
+function pushSync() {
+  if (!S.pushId) return;
+  clearTimeout(pushT);
+  pushT = setTimeout(() => {
+    fetch("/api/update", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({id: S.pushId, ...pushPayload()})})
+      .then(r => r.json()).then(j => { if (j && j.ok === false) { delete S.pushId; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} renderPush(); } }).catch(() => {});
+  }, 1200);
+}
+function b64ToBytes(b) { const p = "=".repeat((4 - b.length % 4) % 4), r = atob((b + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); }
+async function pushEnable() {
+  const btn = $("#push-on"); if (btn) { btn.disabled = true; btn.textContent = "Ativando…"; }
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") { toast("Notificações não permitidas"); return renderPush(); }
+    const reg = await navigator.serviceWorker.ready;
+    const {key} = await (await fetch("/api/vapid")).json();
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64ToBytes(key)});
+    const r = await fetch("/api/subscribe", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({sub: sub.toJSON(), ...pushPayload()})});
+    const j = await r.json(); if (!j.id) throw new Error(j.error || "erro");
+    S.pushId = j.id; save(); toast("Notificações ativadas");
+    fetch("/api/test", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({id: S.pushId})}).catch(() => {});
+  } catch (e) { toast("Não foi possível ativar agora. Tente de novo."); }
+  renderPush();
+}
+async function pushDisable() {
+  try {
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if (sub) await sub.unsubscribe();
+    if (S.pushId) await fetch("/api/unsubscribe", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({id: S.pushId})});
+  } catch (e) {}
+  delete S.pushId; save(); toast("Notificações desativadas"); renderPush();
+}
+function renderPush() {
+  const box = $("#push-box"); if (!box) return;
+  box.classList.remove("on");
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (!pushSupported) {
+    box.innerHTML = ios && !isStandalone()
+      ? `<b>Notificações no celular</b><p>No iPhone, primeiro instale o app: toque em Compartilhar e em Adicionar à Tela de Início. Depois abra pelo ícone e ative aqui.</p>`
+      : `<b>Notificações no celular</b><p>Este navegador não recebe notificações. Abra o pagopravershows.com.br no Chrome ou instale o app.</p>`;
+    return;
+  }
+  if (Notification.permission === "denied") {
+    box.innerHTML = `<b>Notificações bloqueadas</b><p>Você bloqueou os avisos deste site. Para liberar, toque no cadeado ao lado do endereço, em Permissões, e ative Notificações.</p>`;
+    return;
+  }
+  if (S.pushId && Notification.permission === "granted") {
+    box.classList.add("on");
+    box.innerHTML = `<b>Notificações ativadas neste aparelho</b><p>Você recebe os avisos marcados abaixo sobre os artistas que segue.</p>
+      <div class="row2"><button class="btn btn-o" type="button" id="push-test">Enviar teste</button><button class="btn btn-o" type="button" id="push-off">Desativar</button></div>`;
+    $("#push-test").onclick = () => fetch("/api/test", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({id: S.pushId})})
+      .then(r => r.json()).then(j => toast(j.result === "ok" ? "Teste enviado. Deve chegar em segundos." : "Não consegui enviar. Tente desativar e ativar de novo.")).catch(() => toast("Sem conexão"));
+    $("#push-off").onclick = pushDisable;
+    return;
+  }
+  box.innerHTML = `<b>Receba os avisos no celular</b><p>Anúncio de show dos seus artistas, lembrete de pré-venda e mais. Sem cadastro, sem e-mail.</p>
+    <div class="row2"><button class="btn btn-y" type="button" id="push-on">Ativar notificações</button></div>`;
+  $("#push-on").onclick = pushEnable;
+}
+// confere se a inscrição ainda vale ao abrir o app
+if (pushSupported && S.pushId) {
+  navigator.serviceWorker.ready.then(r => r.pushManager.getSubscription()).then(sub => { if (!sub) { delete S.pushId; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} } renderPush(); }).catch(() => {});
+}
+
+function renderAll() { renderPush(); renderGuides(); renderHome(); renderAgenda(); renderRumors(); renderVotes(); renderProfile(); renderAds(); badge(); }
 renderAll();
 go(location.hash.slice(1) || "inicio", false);
 }
