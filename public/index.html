@@ -1095,9 +1095,26 @@ function carousel(el, dotsEl, every) {
     const st = stops(); if (st.length < 2) return;
     const x = el.scrollLeft, atEnd = x >= el.scrollWidth - el.clientWidth - 4;
     const target = atEnd ? 0 : (st.find(l => l > x + 4) ?? 0);
-    el.scrollTo({left: target, behavior: reduce ? "auto" : "smooth"});
+    glide(target);
   }
-  const hold = () => { pausedUntil = Date.now() + 7000; };
+  // animação própria: desliga o encaixe (scroll-snap) durante o movimento, porque alguns
+  // celulares Android cancelam a rolagem suave feita por código em listas com encaixe
+  let anim = 0;
+  function glide(target) {
+    cancelAnimationFrame(anim);
+    const from = el.scrollLeft, dist = target - from;
+    el.style.scrollSnapType = "none"; el.style.scrollBehavior = "auto";
+    const done = () => { el.scrollLeft = target; requestAnimationFrame(() => { el.style.scrollSnapType = ""; el.style.scrollBehavior = ""; dots(); }); };
+    if (reduce || Math.abs(dist) < 2) return done();
+    const dur = 550, t0 = performance.now();
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      el.scrollLeft = from + dist * e;
+      if (k < 1 && Date.now() >= pausedUntil) anim = requestAnimationFrame(step); else if (k >= 1) done(); else { el.style.scrollSnapType = ""; el.style.scrollBehavior = ""; }
+    };
+    anim = requestAnimationFrame(step);
+  }
+  const hold = () => { pausedUntil = Date.now() + 7000; cancelAnimationFrame(anim); el.style.scrollSnapType = ""; el.style.scrollBehavior = ""; };
   ["pointerdown", "touchstart", "wheel", "focusin", "keydown"].forEach(ev => el.addEventListener(ev, hold, {passive: true}));
   el.addEventListener("pointermove", e => { if (e.pointerType === "mouse") pausedUntil = Date.now() + 3000; }, {passive: true});
   let t; el.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(dots, 80); }, {passive: true});
