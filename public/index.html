@@ -757,6 +757,7 @@ function openShow(id) {
       <button class="btn btn-o" data-star="${x.id}" aria-pressed="${sv}">${sv ? "Salvo" : "Salvar"}</button>
       <a class="btn btn-o" href="${gcal}" target="_blank" rel="noopener">Pôr na agenda</a>
       <a class="btn btn-o" href="${stay}" target="_blank" rel="noopener">Onde ficar</a>
+      <a class="btn btn-o wide" href="${STORAGE_URL}" target="_blank" rel="noopener sponsored">Guardar mala perto do show</a>
       <button class="btn btn-o wide" data-share="${x.id}">Copiar para mandar a um amigo</button>
     </div>
     <p class="copied" id="copied" role="status"></p>
@@ -994,6 +995,9 @@ function carousel(el, dotsEl, every) {
 carousel($("#sale-rail"), $("#sale-dots"), 5000);
 carousel($("#near-row"), $("#near-dots"), 3500);
 
+
+/* Afiliado de guarda-volumes (Radical Storage, via Travelpayouts) */
+const STORAGE_URL = "https://radicalstorage.tpx.lt/b0oDt37g";
 
 /* Guias de locais */
 const GUIAS = {"Autódromo de Interlagos": "autodromo-de-interlagos", "Nubank Parque": "nubank-parque", "Arena da Baixada": "arena-da-baixada", "Memorial da América Latina": "memorial-da-america-latina", "MorumBIS": "morumbis", "Qualistage": "qualistage"};
