@@ -53,6 +53,7 @@ Boatos (sem anúncio oficial):
    - anúncios novos de shows internacionais no Brasil;
    - datas extras, troca de local, esgotados, preços e horários de venda dos shows já listados;
    - shows cancelados ou adiados (com anúncio oficial);
+   - **troca de local ou de horário/data** de um show já listado: use `atualizar` no mesmo `id` (nunca remova e adicione de novo), troque `v`/`c`/`uf`/`vt` ou `d`, e explique na nota `n` em uma frase (ex.: "Show transferido do MorumBIS para o Allianz Parque; ingressos continuam válidos."). Só com anúncio oficial: o servidor avisa no celular quem segue o artista ou salvou o show.
    - **primeiro os esgotados** (`s` = `esgotado`): voltou a ter ingresso (lote extra, ingressos devolvidos)? Se sim, mude `s` para `a_venda`. Depois, lotes novos anunciados dos outros shows: preencha `ns` (dia e hora) e `nl` (nome do lote). Cada uma dessas mudanças gera aviso no celular dos assinantes Fã que seguem o artista, então só com fonte oficial (bilheteria, produtora, artista).
    - itens com `ns` que já passou ou passa hoje;
    - novidades de cada boato da lista (confirmou, foi desmentido, esfriou);

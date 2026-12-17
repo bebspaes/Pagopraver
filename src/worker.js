@@ -256,7 +256,8 @@ export class Store extends DurableObject {
     const prev = this.get("snap");
     const cxNow = Object.fromEntries(conf.filter(x => x.cx).map(x => [String(x.id), x.cx + "|" + x.d]));
     const saleNow = Object.fromEntries(conf.map(x => [String(x.id), (x.s || "") + "|" + (x.ns || "")]));
-    const snap = { sale: saleNow, cx: cxNow, keys: conf.map(key), artists: [...new Set(data.filter(x => x.st === "confirmado").map(x => norm(x.a)))], temps: Object.fromEntries(rumors.map(r => [rkey(r), r.t || ""])) };
+    const locNow = Object.fromEntries(conf.map(x => [String(x.id), [x.v || "", x.c || "", x.d].join("|")]));
+    const snap = { loc: locNow, sale: saleNow, cx: cxNow, keys: conf.map(key), artists: [...new Set(data.filter(x => x.st === "confirmado").map(x => norm(x.a)))], temps: Object.fromEntries(rumors.map(r => [rkey(r), r.t || ""])) };
     const sent = this.get("sent") || {};
     const subs = this.subsAll();
     const follows = s => new Set(s.follows.map(norm));
@@ -265,7 +266,8 @@ export class Store extends DurableObject {
     if (prev) {
       // 1) shows novos: anúncio (primeira vez do artista) ou data extra (artista que já tinha show)
       const prevKeys = new Set(prev.keys), prevArtists = new Set(prev.artists);
-      const fresh = conf.filter(x => !x.cx && !x.od && !prevKeys.has(key(x))); // adiado não é show novo
+      // show novo = id que não existia (mudança de local/data do mesmo show não conta); adiado também não
+      const fresh = conf.filter(x => !x.cx && !x.od && !prevKeys.has(key(x)) && !(prev.loc && prev.loc[String(x.id)]));
       const byArtist = {};
       fresh.forEach(x => (byArtist[norm(x.a)] = byArtist[norm(x.a)] || []).push(x));
       for (const [a, list] of Object.entries(byArtist)) {
@@ -287,6 +289,27 @@ export class Store extends DurableObject {
           const [title, body] = x.cx === "cancelado"
             ? [`Cancelado: ${x.a} (${quando})`, `Quem comprou tem direito ao dinheiro de volta${x.tp ? ", pedido na " + x.tp : ""}.`]
             : [`Adiado: ${x.a} (${quando})`, x.od ? `Nova data: ${fmtDate(x.d)}. Em geral o ingresso continua valendo.` : "A nova data ainda não foi divulgada."];
+          for (const s of subs) {
+            if (!follows(s).has(norm(x.a)) && !s.saved.includes(String(x.id))) continue;
+            this.queue(s.id, title, body, "/#agenda"); queued++;
+          }
+        }
+      }
+      // 1b2) mudou o local ou a data (sem ser cancelado/adiado): avisa todos os planos
+      if (prev.loc) {
+        for (const x of conf) {
+          const was = prev.loc[String(x.id)];
+          if (!was || x.cx || was === locNow[String(x.id)]) continue;
+          const [pv, pc, pd] = was.split("|");
+          const lugar = y => [y.v, y.c].filter(Boolean).join(", ");
+          let title, body;
+          if (pv !== (x.v || "") || pc !== (x.c || "")) {
+            title = `Mudou o local: ${x.a} (${fmtDate(x.d)})`;
+            body = `Agora em ${lugar(x) || "local a confirmar"}${pv || pc ? `, antes ${[pv, pc].filter(Boolean).join(", ")}` : ""}. Confira o ingresso${x.tp ? " na " + x.tp : ""}.`;
+          } else {
+            title = `Mudou a data: ${x.a} em ${x.c}`;
+            body = `Agora em ${fmtDate(x.d)} (antes ${fmtDate(pd)}). Confira o ingresso${x.tp ? " na " + x.tp : ""}.`;
+          }
           for (const s of subs) {
             if (!follows(s).has(norm(x.a)) && !s.saved.includes(String(x.id))) continue;
             this.queue(s.id, title, body, "/#agenda"); queued++;
