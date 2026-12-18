@@ -129,5 +129,45 @@
       "licenca": "CC BY 2.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Slipknot_at_Roskilde_Festival_2013.jpg"
     }
+  },
+  "Uli Jon Roth": {
+    "foto": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/20180520_Gelsenkirchen_RockHard_Uli_Jon_Roth_0043.jpg/960px-20180520_Gelsenkirchen_RockHard_Uli_Jon_Roth_0043.jpg",
+      "credito": "Markus Felix, PushingPixels",
+      "licenca": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:20180520_Gelsenkirchen_RockHard_Uli_Jon_Roth_0043.jpg"
+    }
+  },
+  "Overkill": {
+    "foto": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Overkill_live_at_the_Whiskey.jpg/960px-Overkill_live_at_the_Whiskey.jpg",
+      "credito": "Skeletor2112",
+      "licenca": "Domínio público",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Overkill_live_at_the_Whiskey.jpg"
+    }
+  },
+  "Motionless In White": {
+    "foto": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Motionless_in_White_-_Rock_am_Ring_2023-44003.jpg/960px-Motionless_in_White_-_Rock_am_Ring_2023-44003.jpg",
+      "credito": "Andreas Lawen",
+      "licenca": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Motionless_in_White_-_Rock_am_Ring_2023-44003.jpg"
+    }
+  },
+  "The Wildhearts": {
+    "foto": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/The_Wildhearts%2C_Astoria_%282127954873%29.jpg/960px-The_Wildhearts%2C_Astoria_%282127954873%29.jpg",
+      "credito": "wetwebwork",
+      "licenca": "CC BY-SA 2.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:The_Wildhearts,_Astoria_(2127954873).jpg"
+    }
+  },
+  "Jelusick": {
+    "foto": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Dino_Jelusick%2C_2019.jpg/960px-Dino_Jelusick%2C_2019.jpg",
+      "credito": "DinoRocker",
+      "licenca": "CC BY-SA 4.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Dino_Jelusick,_2019.jpg"
+    }
   }
 }

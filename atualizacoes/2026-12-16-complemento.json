@@ -1,0 +1,159 @@
+{
+  "adicionar": [
+    {
+      "a": "Uli Jon Roth",
+      "e": "Total Inspiration Tour",
+      "g": "Rock",
+      "st": "confirmado",
+      "d": "2027-01-22",
+      "c": "São Paulo",
+      "uf": "SP",
+      "v": "Carioca Club",
+      "vt": "casa_de_show",
+      "s": "desconhecido",
+      "tp": "Clube do Ingresso",
+      "n": "Show único do ex-guitarrista do Scorpions no Brasil.",
+      "src": "wikimetal.com.br"
+    },
+    {
+      "a": "Overkill",
+      "e": "Burning Up Latin America",
+      "g": "Metal",
+      "st": "confirmado",
+      "d": "2027-03-04",
+      "c": "Curitiba",
+      "uf": "PR",
+      "v": "Tork n' Roll",
+      "vt": "casa_de_show",
+      "p": "a partir de R$ 200",
+      "s": "a_venda",
+      "tp": "Clube do Ingresso",
+      "n": "Turnê com o The Troops of Doom como convidado.",
+      "src": "wikimetal.com.br"
+    },
+    {
+      "a": "Motionless In White",
+      "e": "The Come To Latin America Tour",
+      "g": "Metal",
+      "st": "confirmado",
+      "d": "2027-03-05",
+      "c": "São Paulo",
+      "uf": "SP",
+      "v": "Espaço Unimed",
+      "vt": "casa_de_show",
+      "p": "R$ 180–820",
+      "s": "desconhecido",
+      "tp": "Ticket360",
+      "n": "Show único no Brasil; valores anunciados sem taxas.",
+      "src": "blackcompany.com.br"
+    },
+    {
+      "a": "Overkill",
+      "e": "Burning Up Latin America",
+      "g": "Metal",
+      "st": "confirmado",
+      "d": "2027-03-06",
+      "c": "São Paulo",
+      "uf": "SP",
+      "v": "Carioca Club",
+      "vt": "casa_de_show",
+      "p": "a partir de R$ 200",
+      "s": "a_venda",
+      "tp": "Clube do Ingresso",
+      "n": "No Overload Beer Fest, com The Troops of Doom, Trovão, Whipstriker e Sadistic Messiah.",
+      "src": "wikimetal.com.br"
+    },
+    {
+      "a": "Overkill",
+      "e": "Burning Up Latin America",
+      "g": "Metal",
+      "st": "confirmado",
+      "d": "2027-03-07",
+      "c": "Belo Horizonte",
+      "uf": "MG",
+      "v": "Mister Rock",
+      "vt": "casa_de_show",
+      "p": "a partir de R$ 200",
+      "s": "a_venda",
+      "tp": "Clube do Ingresso",
+      "n": "Turnê com o The Troops of Doom como convidado.",
+      "src": "wikimetal.com.br"
+    },
+    {
+      "a": "The Wildhearts",
+      "g": "Rock",
+      "st": "confirmado",
+      "d": "2027-04-17",
+      "c": "São Paulo",
+      "uf": "SP",
+      "v": "Fabrique",
+      "vt": "casa_de_show",
+      "p": "a partir de R$ 210",
+      "s": "a_venda",
+      "tp": "Fastix",
+      "n": "Primeira vez da banda no Brasil, em show único; venda aberta desde 16/11.",
+      "src": "cadernopop.com.br"
+    }
+  ],
+  "atualizar": [
+    {
+      "id": 35,
+      "s": "esgotado",
+      "n": "Show da turnê mundial CHOOM, com realização da Live Nation Brasil. Data esgotada; foi anunciada uma data extra em 19/03/2027 no mesmo local.",
+      "src": "ticketmaster.com.br"
+    },
+    {
+      "id": 167,
+      "s": "a_venda",
+      "ns": "",
+      "nl": "",
+      "n": "Turnê dos 30 anos do álbum Romanza. Venda geral aberta desde 15/12 na Fever.",
+      "src": "feverup.com"
+    },
+    {
+      "id": 168,
+      "s": "a_venda",
+      "ns": "",
+      "nl": "",
+      "n": "Turnê dos 30 anos do álbum Romanza. Venda geral aberta desde 15/12 na Fever.",
+      "src": "feverup.com"
+    },
+    {
+      "id": 169,
+      "s": "a_venda",
+      "ns": "",
+      "nl": "",
+      "n": "Turnê dos 30 anos do álbum Romanza. Venda geral aberta desde 15/12 na Fever.",
+      "src": "feverup.com"
+    },
+    {
+      "id": 170,
+      "s": "a_venda",
+      "ns": "",
+      "nl": "",
+      "n": "Turnê dos 30 anos do álbum Romanza. Venda geral aberta desde 15/12 na Fever.",
+      "src": "feverup.com"
+    },
+    {
+      "id": 192,
+      "ns": "2026-12-17T12:00",
+      "nl": "Pré-venda Itaú (demais clientes)",
+      "n": "Retorno ao Brasil após cerca de 20 anos. Pré-venda Itaú Private e Personnalité aberta em 16/12; demais clientes Itaú em 17/12 às 12h e venda geral em 18/12 às 14h online.",
+      "src": "eventim.com.br"
+    },
+    {
+      "id": 193,
+      "ns": "2026-12-17T12:00",
+      "nl": "Pré-venda Itaú (demais clientes)",
+      "n": "Retorno ao Brasil após cerca de 20 anos. Pré-venda Itaú Private e Personnalité aberta em 16/12; demais clientes Itaú em 17/12 às 12h e venda geral em 18/12 às 14h online.",
+      "src": "eventim.com.br"
+    },
+    {
+      "id": 200,
+      "v": "Bar Opinião",
+      "vt": "casa_de_show",
+      "n": "Retorno de Dino Jelusick ao Brasil para quatro shows; ingressos ainda a divulgar.",
+      "src": "agendametal.com.br"
+    }
+  ]
+}
