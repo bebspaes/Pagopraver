@@ -169,5 +169,21 @@
       "licenca": "CC BY-SA 4.0",
       "pagina": "https://commons.wikimedia.org/wiki/File:Dino_Jelusick,_2019.jpg"
     }
+  },
+  "Prong": {
+    "foto": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Prong_-_Wacken_2025-_day_2-5.jpg/960px-Prong_-_Wacken_2025-_day_2-5.jpg",
+      "credito": "Dario De Marco",
+      "licenca": "Domínio público",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Prong_-_Wacken_2025-_day_2-5.jpg"
+    }
+  },
+  "Delain": {
+    "foto": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/20151122_Eindhoven_Epic_Metal_Fest_Delain_0069.jpg/960px-20151122_Eindhoven_Epic_Metal_Fest_Delain_0069.jpg",
+      "credito": "Markus Felix",
+      "licenca": "CC BY-SA 3.0",
+      "pagina": "https://commons.wikimedia.org/wiki/File:20151122_Eindhoven_Epic_Metal_Fest_Delain_0069.jpg"
+    }
   }
 }
