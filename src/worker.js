@@ -20,6 +20,7 @@ const norm = t => String(t || "").trim().toLowerCase().normalize("NFD").replace(
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const enc = s => new TextEncoder().encode(s);
 const MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const FEST_RE = /fest|festival|lollapalooza|bangers|open air|the town|rock in rio|primavera|knotfest|monsters of rock|levitation|balaclava|porão do rock|goiânia noise|abril pro rock|we are one|i wanna be/i;
 const fmtDate = d => { const [, m, dd] = d.split("-").map(Number); return `${dd} ${MES[m - 1]}`; };
 
 async function readAgenda(env) {
@@ -46,6 +47,8 @@ export class Store extends DurableObject {
       until INTEGER DEFAULT 0, next TEXT, created INTEGER, checked INTEGER DEFAULT 0)`);
     try { this.sql.exec("ALTER TABLE subs ADD COLUMN uid TEXT"); } catch (e) {}
     try { this.sql.exec("ALTER TABLE subs ADD COLUMN saved TEXT"); } catch (e) {}
+    for (const c of ["venues", "fests", "going"]) { try { this.sql.exec(`ALTER TABLE subs ADD COLUMN ${c} TEXT`); } catch (e) {} }
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS going (show TEXT, did TEXT, created INTEGER, PRIMARY KEY (show, did))`);
   }
 
   get(k) { const r = this.sql.exec("SELECT v FROM kv WHERE k = ?", k).toArray(); return r.length ? JSON.parse(r[0].v) : null; }
@@ -111,14 +114,28 @@ export class Store extends DurableObject {
     const plan = this.planOf(uid);
     let follows = clip(b.follows, 200);
     if (plan === "Grátis") follows = follows.slice(0, 3);
-    const r = this.sql.exec("UPDATE subs SET follows = ?, prefs = ?, plan = ?, watch = ?, saved = ?, uid = ?, updated = ? WHERE id = ?",
+    const r = this.sql.exec("UPDATE subs SET follows = ?, prefs = ?, plan = ?, watch = ?, saved = ?, venues = ?, fests = ?, going = ?, uid = ?, updated = ? WHERE id = ?",
       JSON.stringify(follows), JSON.stringify({ anuncio: !!prefs.anuncio, prevenda: !!prefs.prevenda, boato: !!prefs.boato, extra: !!prefs.extra }),
-      plan, JSON.stringify(clip(b.watch, 200)), JSON.stringify(clip(b.saved, 300)), uid, Date.now(), b.id);
+      plan, JSON.stringify(clip(b.watch, 200)), JSON.stringify(clip(b.saved, 300)), JSON.stringify(clip(b.venues, 50)), JSON.stringify(clip(b.fests, 50)), JSON.stringify(clip(b.going, 300)), uid, Date.now(), b.id);
     return { ok: r.rowsWritten > 0 };
   }
   removeSub(id) { this.sql.exec("DELETE FROM subs WHERE id = ?", id); this.sql.exec("DELETE FROM outbox WHERE sub = ?", id); return { ok: true }; }
   subsAll() {
-    return this.sql.exec("SELECT * FROM subs").toArray().map(r => ({ ...r, plan: this.planOf(r.uid), follows: JSON.parse(r.follows || "[]"), prefs: JSON.parse(r.prefs || "{}"), watch: JSON.parse(r.watch || "[]"), saved: JSON.parse(r.saved || "[]") }));
+    return this.sql.exec("SELECT * FROM subs").toArray().map(r => ({ ...r, plan: this.planOf(r.uid), follows: JSON.parse(r.follows || "[]"), prefs: JSON.parse(r.prefs || "{}"), watch: JSON.parse(r.watch || "[]"), saved: JSON.parse(r.saved || "[]"), venues: JSON.parse(r.venues || "[]"), fests: JSON.parse(r.fests || "[]"), going: JSON.parse(r.going || "[]") }));
+  }
+
+  // ---------- "Eu vou" (contador público, sem dado pessoal: só um id aleatório do aparelho) ----------
+  setGoing(b) {
+    const did = String(b.did || ""), id = String(parseInt(b.id, 10));
+    if (!/^[\w-]{8,64}$/.test(did) || id === "NaN") throw new Error("dados inválidos");
+    if (b.on) this.sql.exec("INSERT OR IGNORE INTO going (show, did, created) VALUES (?, ?, ?)", id, did, Date.now());
+    else this.sql.exec("DELETE FROM going WHERE show = ? AND did = ?", id, did);
+    return this.goingCounts([id]);
+  }
+  goingCounts(ids) {
+    const counts = {};
+    for (const id of ids.slice(0, 50)) { const r = this.sql.exec("SELECT COUNT(*) AS n FROM going WHERE show = ?", String(id)).toArray()[0]; counts[id] = r ? r.n : 0; }
+    return { counts };
   }
 
   // ---------- Mensagens ----------
@@ -270,6 +287,8 @@ export class Store extends DurableObject {
       const fresh = conf.filter(x => !x.cx && !x.od && !prevKeys.has(key(x)) && !(prev.loc && prev.loc[String(x.id)]));
       const byArtist = {};
       fresh.forEach(x => (byArtist[norm(x.a)] = byArtist[norm(x.a)] || []).push(x));
+      const wasEsg = y => y.s === "esgotado" || String((prev.sale || {})[String(y.id)] || "").startsWith("esgotado|");
+      const esgotadoSaved = s => new Set(conf.filter(y => wasEsg(y) && s.saved.includes(String(y.id))).map(y => norm(y.a)));
       for (const [a, list] of Object.entries(byArtist)) {
         const extra = prevArtists.has(a);
         const name = list[0].a;
@@ -278,6 +297,33 @@ export class Store extends DurableObject {
           if (!follows(s).has(a)) continue;
           if (!extra && s.prefs.anuncio) { this.queue(s.id, `${name} vem ao Brasil`, `Show confirmado: ${where}.`, "/#agenda"); queued++; }
           if (extra && s.plan === "Fã" && s.prefs.extra) { this.queue(s.id, `Data extra: ${name}`, `Nova data: ${where}.`, "/#agenda"); queued++; }
+        }
+        // lista de espera (qualquer plano): quem entrou na lista de um show esgotado desse artista
+        if (extra) for (const s of subs) {
+          if (s.plan === "Fã" && s.prefs.extra && follows(s).has(a)) continue; // já avisado acima
+          if (!esgotadoSaved(s).has(a)) continue;
+          this.queue(s.id, `Data extra: ${name}`, `Você estava na lista de espera. Nova data: ${where}.`, "/#agenda"); queued++;
+        }
+      }
+      // 1a) locais e festivais seguidos (qualquer plano): show novo no local ou atração nova no festival
+      const fest = x => { const e = String(x.e || "").split(" — ")[0].trim(); return e && FEST_RE.test(e) ? e : ""; };
+      for (const s of subs) {
+        const vs = new Set((s.venues || []).map(norm)), fs = new Set((s.fests || []).map(norm));
+        if (!vs.size && !fs.size) continue;
+        const byPlace = {};
+        for (const x of fresh) {
+          if (follows(s).has(norm(x.a))) continue; // já recebe pelo artista
+          const f = fest(x);
+          if (f && fs.has(norm(f))) (byPlace["f|" + f] = byPlace["f|" + f] || []).push(x);
+          else if (x.v && vs.has(norm(x.v))) (byPlace["v|" + x.v] = byPlace["v|" + x.v] || []).push(x);
+        }
+        for (const [k, list] of Object.entries(byPlace)) {
+          const [kind, place] = [k.slice(0, 1), k.slice(2)];
+          const names = [...new Set(list.map(x => x.a))];
+          const who = names.slice(0, 3).join(", ") + (names.length > 3 ? ` e mais ${names.length - 3}` : "");
+          const title = kind === "f" ? `${place}: ${names.length > 1 ? "novas atrações" : "nova atração"}` : `Show novo no ${place}`;
+          const body = kind === "f" ? `${who} no line-up.` : `${who}: ${list.slice(0, 2).map(x => fmtDate(x.d)).join(", ")}.`;
+          this.queue(s.id, title, body, "/#agenda"); queued++;
         }
       }
       // 1b) cancelado ou adiado: avisa todos os planos (quem segue o artista ou salvou o show)
@@ -338,8 +384,11 @@ export class Store extends DurableObject {
             : [`${x.nl || "Nova venda"}: ${x.a}`, `${fmtDate(x.ns.slice(0, 10))} às ${x.ns.slice(11, 16)}${x.tp ? " na " + x.tp : ""} (${where}).`];
           const ids = new Set(list.map(y => String(y.id)));
           for (const s of subs) {
-            if (s.plan !== "Fã" || !s.prefs.extra) continue;
-            if (!follows(s).has(norm(x.a)) && !s.saved.some(id => ids.has(id))) continue;
+            const waiting = kind === "volta" && s.saved.some(id => ids.has(id)); // lista de espera vale em qualquer plano
+            if (!waiting) {
+              if (s.plan !== "Fã" || !s.prefs.extra) continue;
+              if (!follows(s).has(norm(x.a)) && !s.saved.some(id => ids.has(id))) continue;
+            }
             this.queue(s.id, title, body, "/#agenda"); queued++;
           }
         }
@@ -373,6 +422,18 @@ export class Store extends DurableObject {
       }
     }
 
+    // 4) "É hoje": lembrete de manhã para quem marcou "Eu vou" (qualquer plano)
+    if (brt.getUTCHours() >= 9) for (const x of conf) {
+      if (x.d !== today || x.cx === "cancelado") continue;
+      const sk = `dia:${x.id}|${x.d}`;
+      if (sent[sk]) continue;
+      sent[sk] = now;
+      for (const s of subs) {
+        if (!(s.going || []).includes(String(x.id))) continue;
+        this.queue(s.id, `É hoje: ${x.a}`, `${[x.v, x.c].filter(Boolean).join(", ")}. Confira portões e horários na ${x.tp || "bilheteria"}. Bom show!`, "/#agenda"); queued++;
+      }
+    }
+
     for (const k of Object.keys(sent)) if (now - sent[k] > 40 * 864e5) delete sent[k];
     this.put("sent", sent);
     this.put("snap", snap);
@@ -394,6 +455,7 @@ export default {
         const ep = url.searchParams.get("endpoint");
         return json(ep ? await st.inboxByEndpoint(ep) : await st.inbox(url.searchParams.get("id") || ""));
       }
+      if (url.pathname === "/api/going" && request.method === "GET") return json(await st.goingCounts((url.searchParams.get("ids") || "").split(",").filter(Boolean)));
       if (url.pathname === "/api/me") return json(await st.me(url.searchParams.get("uid") || "", url.searchParams.get("force") === "1"));
       if (url.pathname === "/api/mp/webhook") {
         // o Mercado Pago avisa que uma assinatura mudou; o status é sempre conferido na API dele
@@ -407,6 +469,7 @@ export default {
       }
       if (request.method !== "POST") return json({ error: "método não permitido" }, 405);
       const body = await request.json().catch(() => ({}));
+      if (url.pathname === "/api/going") return json(await st.setGoing(body));
       if (url.pathname === "/api/checkout") return json(await st.checkout(body));
       if (url.pathname === "/api/restore") return json(await st.restore(body));
       if (url.pathname === "/api/cancel") return json(await st.cancel(String(body.uid || "")));
