@@ -793,13 +793,15 @@ function unlockBody() {
   b.position = ""; b.top = ""; b.left = ""; b.right = ""; b.width = ""; b.overflow = "";
   window.scrollTo(0, lockedScrollY);
 }
+let sheetBack = null; // ficha do show para onde voltar ao fechar uma janelinha aberta a partir dela
 function openSheet(html) {
+  sheetBack = null;
   lastFocus = document.activeElement;
   const sh = $("#sheet"); sh.innerHTML = `<div class="grab" aria-hidden="true"></div>` + html; sh.scrollTop = 0;
   sh.classList.add("on"); $("#scrim").classList.add("on"); lockBody();
   setTimeout(() => sh.focus(), 30);
 }
-function closeSheet() { $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); unlockBody(); if (lastFocus) lastFocus.focus(); }
+function closeSheet() { if (sheetBack) { const id = sheetBack; sheetBack = null; return openShow(id); } $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); unlockBody(); if (lastFocus) lastFocus.focus(); }
 $("#scrim").addEventListener("click", closeSheet);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet").classList.contains("on")) closeSheet(); });
 const head = t => `<div class="sh-head"><h2 id="sheet-title">${t}</h2><button class="close" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>`;
@@ -811,22 +813,45 @@ function cxBox(x) {
 }
 const FEST_RE = /fest|festival|lollapalooza|bangers|open air|the town|rock in rio|primavera|knotfest|monsters of rock|levitation|balaclava|porão do rock|goiânia noise|abril pro rock|we are one|i wanna be/i;
 const festOf = x => { const e = String(x.e || "").split(" — ")[0].trim(); return e && FEST_RE.test(e) ? e : ""; };
+const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 function waitBox(x) {
   if (x.s !== "esgotado" || x.cx) return "";
-  const on = S.saved.includes(x.id);
-  return `<div class="waitbox"><b>Esgotou</b><p>Entre na lista de espera: se voltar a ter ingresso ou abrir data extra de ${esc(x.a)}, a gente avisa no seu celular.${S.pushId ? "" : " Para receber, ative as notificações no Perfil."}</p><button class="btn btn-o" data-wait="${x.id}" aria-pressed="${on}">${on ? "✓ Na lista de espera" : "Entrar na lista de espera"}</button></div>`;
+  const on = S.saved.includes(x.id), ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  let body, btns;
+  if (!on) {
+    body = `Entre na lista de espera: se voltar a ter ingresso ou abrir data extra de ${esc(x.a)}, a gente avisa por notificação neste celular. Vale em qualquer plano.`;
+    btns = `<button class="btn btn-y" data-wait="${x.id}">${S.pushId || !pushOK() ? "Entrar na lista de espera" : "Entrar na lista e ativar o aviso"}</button>`;
+  } else if (S.pushId) {
+    body = `<b style="display:inline;font-size:inherit">✓ Você está na lista.</b> Se voltar a ter ingresso ou abrir data extra, avisamos neste celular, mesmo que o aviso de data extra esteja desligado no Perfil.`;
+    btns = `<button class="linkbtn" data-wait="${x.id}">Sair da lista</button>`;
+  } else if (!pushOK()) {
+    body = `Você está na lista, mas <b style="display:inline;font-size:inherit">este navegador não recebe notificações</b>. ${ios ? "No iPhone, instale o app na tela de início (Compartilhar → Adicionar à Tela de Início), abra por lá e ative as notificações no Perfil." : "Abra o site no Chrome para ativar as notificações."} Sem isso não conseguimos te avisar.`;
+    btns = `<button class="linkbtn" data-wait="${x.id}">Sair da lista</button>`;
+  } else {
+    body = `Você está na lista, mas <b style="display:inline;font-size:inherit">falta ativar as notificações</b>. Sem isso não conseguimos te avisar.`;
+    btns = `<button class="btn btn-y" data-wait-push="${x.id}">Ativar notificações</button> <button class="linkbtn" data-wait="${x.id}">Sair da lista</button>`;
+  }
+  return `<div class="waitbox" id="wait-${x.id}"><b>Esgotou</b><p>${body}</p>${btns}</div>`;
 }
+function refreshWait(id) { const el = $(`#wait-${id}`), x = byId(id); if (el && x) el.outerHTML = waitBox(x); }
 function loadGoing(id) {
   api(`/api/going?ids=${id}`).then(j => { const el = $(`#going-n[data-n="${id}"]`); if (!el) return; const n = (j.counts || {})[id] || 0; el.textContent = n ? `${n} ${n === 1 ? "pessoa vai" : "pessoas vão"} pelo app` : "Seja o primeiro a marcar"; }).catch(() => {});
 }
+// horário: hp = abertura dos portões, h = início do show (HH:MM, campos opcionais da agenda)
+const okTime = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v || "");
+const showTime = x => okTime(x.hp) ? x.hp : okTime(x.h) ? x.h : "";
+const timeNote = x => (okTime(x.hp) ? `Portões: ${x.hp}. ` : "") + (okTime(x.h) ? `Show: ${x.h}. ` : "") + (showTime(x) ? "" : "Horário a confirmar na bilheteria. ");
+const addHours = (d, h, n) => { const t = new Date(Date.parse(`${d}T${h}:00-03:00`) + n * 3600e3 - 3 * 3600e3).toISOString(); return [t.slice(0, 10), t.slice(11, 16)]; };
 const icsDate = (d, h) => d.replace(/-/g, "") + (h ? "T" + h.replace(":", "") + "00" : "");
 function icsFile(x, withSale) {
   const nd = new Date(pd(x.d)); nd.setDate(nd.getDate() + 1);
   const d2 = `${nd.getFullYear()}${String(nd.getMonth()+1).padStart(2,"0")}${String(nd.getDate()).padStart(2,"0")}`;
   const t = s => String(s || "").replace(/([,;\\])/g, "\\$1").replace(/\n/g, " ");
   const url = `https://pagopravershows.com.br/?show=${x.id}`;
-  const ev = [`BEGIN:VEVENT`, `UID:ppv-${x.id}@pagopravershows.com.br`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`, `DTSTART;VALUE=DATE:${icsDate(x.d)}`, `DTEND;VALUE=DATE:${d2}`,
-    `SUMMARY:${t(x.a + " — show")}`, `LOCATION:${t(where(x))}`, `DESCRIPTION:${t("Via Pago Pra Ver. " + (x.tp ? "Ingressos: " + x.tp + ". " : "") + url)}`, `URL:${url}`, `END:VEVENT`];
+  const hr = showTime(x);
+  const when = hr ? [`DTSTART;TZID=America/Sao_Paulo:${icsDate(x.d, hr)}`, `DURATION:PT3H`] : [`DTSTART;VALUE=DATE:${icsDate(x.d)}`, `DTEND;VALUE=DATE:${d2}`];
+  const ev = [`BEGIN:VEVENT`, `UID:ppv-${x.id}@pagopravershows.com.br`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`, ...when,
+    `SUMMARY:${t(x.a + " — show")}`, `LOCATION:${t(where(x))}`, `DESCRIPTION:${t(timeNote(x) + "Via Pago Pra Ver. " + (x.tp ? "Ingressos: " + x.tp + ". " : "") + url)}`, `URL:${url}`, `END:VEVENT`];
   if (withSale && x.ns) ev.push(`BEGIN:VEVENT`, `UID:ppv-venda-${x.id}@pagopravershows.com.br`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
     `DTSTART;TZID=America/Sao_Paulo:${icsDate(x.ns.slice(0, 10), x.ns.slice(11, 16))}`, `DURATION:PT1H`, `SUMMARY:${t((x.nl || "Abre a venda") + ": " + x.a)}`,
     `DESCRIPTION:${t((x.tp ? "Bilheteria: " + x.tp + ". " : "") + url)}`, `BEGIN:VALARM`, `TRIGGER:-PT30M`, `ACTION:DISPLAY`, `DESCRIPTION:${t("Venda de " + x.a + " em 30 minutos")}`, `END:VALARM`, `END:VEVENT`);
@@ -841,13 +866,15 @@ function openCal(id) {
   const sale = x.ns && Date.parse(x.ns + ":00-03:00") > Date.now() && !x.cx;
   let saleG = "";
   if (sale) { const st = icsDate(x.ns.slice(0, 10), x.ns.slice(11, 16)); const e = new Date(Date.parse(x.ns + ":00-03:00") + 3600e3 - 3 * 3600e3).toISOString().slice(0, 16).replace(/[-:]/g, "") + "00"; saleG = g(`${x.nl || "Abre a venda"}: ${x.a}`, `${st}/${e}`, `${x.tp ? "Bilheteria: " + x.tp + ". " : ""}${url}`); }
-  openSheet(head("Pôr na agenda") + `<div class="sh-body"><p class="sub" style="margin:0">${esc(x.a)} · ${longDate(x.d)}</p><div class="calopt">
-    <a class="btn btn-k" href="${g(x.a + " — show", icsDate(x.d) + "/" + ymd2, "Via Pago Pra Ver. " + (x.tp ? "Ingressos: " + x.tp + ". " : "") + url)}" target="_blank" rel="noopener">Google Agenda (Android)</a>
+  const hr = showTime(x);
+  openSheet(head("Pôr na agenda") + `<div class="sh-body"><p class="sub" style="margin:0">${esc(x.a)} · ${longDate(x.d)}${hr ? ` · ${x.hp ? "portões " + x.hp + ", " : ""}show ${x.h || "a confirmar"}` : " · horário a confirmar"}</p><div class="calopt">
+    <a class="btn btn-k" href="${g(x.a + " — show", hr ? `${icsDate(x.d, hr)}/${icsDate(...addHours(x.d, hr, 3))}` : icsDate(x.d) + "/" + ymd2, timeNote(x) + "Via Pago Pra Ver. " + (x.tp ? "Ingressos: " + x.tp + ". " : "") + url)}" target="_blank" rel="noopener">Google Agenda (Android)</a>
     <button class="btn btn-o" data-ics="${x.id}">Agenda do iPhone ou outra (arquivo)</button>
     ${sale ? `<p class="fine" style="margin:10px 0 0"><b>Abertura da venda:</b> ${x.ns.slice(8,10)}/${x.ns.slice(5,7)} às ${x.ns.slice(11,16)}${x.tp ? " na " + esc(x.tp) : ""}. Ponha um lembrete:</p>
     <a class="btn btn-o" href="${saleG}" target="_blank" rel="noopener">Lembrete da venda no Google Agenda</a>
     <button class="btn btn-o" data-ics="${x.id}" data-sale="1">Lembrete da venda no iPhone (com alarme)</button>` : ""}
-  </div><p class="fine">O arquivo abre direto no Calendário do iPhone. No Android, use o botão do Google Agenda.</p></div>`);
+  </div><p class="fine">O arquivo abre direto no Calendário do iPhone. No Android, use o botão do Google Agenda.${hr ? "" : " O horário ainda não foi divulgado, então o evento fica marcado para o dia inteiro: confira os portões na bilheteria antes de sair."}</p></div>`);
+  sheetBack = x.id;
 }
 function downloadIcs(id, sale) {
   const x = byId(id); if (!x) return;
@@ -871,7 +898,7 @@ function openShow(id) {
     ${ft ? `<p class="credit">Foto: ${esc(ft.credito || "Wikimedia Commons")}${ft.licenca ? " / " + esc(ft.licenca) : ""}${ft.pagina ? ` · <a href="${esc(ft.pagina)}" target="_blank" rel="noopener">ver no Wikimedia Commons</a>` : ""}</p>` : ""}
     <h2 class="dt-h" id="sheet-title">${esc(x.a)}</h2><p class="dt-e">${esc(x.e || x.g)}</p>
     <div class="facts">
-      <div class="fact"><span>Quando</span><b>${longDate(x.d)}</b></div>
+      <div class="fact"><span>Quando</span><b>${longDate(x.d)}${showTime(x) ? `<br><small style="color:var(--mut);font-weight:600">${okTime(x.hp) ? "Portões " + x.hp : ""}${okTime(x.hp) && okTime(x.h) ? " · " : ""}${okTime(x.h) ? "Show " + x.h : ""}</small>` : ""}</b></div>
       <div class="fact"><span>Onde</span><b>${esc(where(x))}${x.uf ? " – " + esc(x.uf) : ""}<br><small style="color:var(--mut);font-weight:600">${VT[x.vt] || ""}</small></b></div>
       <div class="fact"><span>${x.cx ? "Situação" : "Venda"}</span><b>${statusTag(x)}${x.nl ? `<br>${esc(x.nl)} · ${x.ns.slice(8,10)}/${x.ns.slice(5,7)} às ${x.ns.slice(11,16)}` : ""}</b></div>
       ${x.p ? `<div class="fact"><span>Preço</span><b>${esc(x.p)}</b></div>` : ""}
@@ -884,7 +911,7 @@ function openShow(id) {
     ${officialBlock(md)}
     ${GUIAS[x.v] ? `<a class="guide-link" href="/guias/${GUIAS[x.v]}.html"><span><b>Guia do ${esc(x.v)}</b><small>Como chegar, voltar e onde ficar</small></span><svg><use href="#i-chev"/></svg></a>` : ""}
     <div class="acts">
-      <a class="btn btn-y wide" href="${esc(buy)}" target="_blank" rel="noopener">${x.cx === "cancelado" ? "Pedir reembolso" : x.cx ? "Ver na bilheteria" : buyOfficial ? "Comprar ingresso" : "Onde comprar"}${x.tp ? " · " + esc(x.tp) : ""}</a>
+      <a class="btn ${x.s === "esgotado" && !x.cx ? "btn-o" : "btn-y"} wide" href="${esc(buy)}" target="_blank" rel="noopener">${x.cx === "cancelado" ? "Pedir reembolso" : x.cx || x.s === "esgotado" ? "Ver na bilheteria" : buyOfficial ? "Comprar ingresso" : "Onde comprar"}${x.tp ? " · " + esc(x.tp) : ""}</a>
       <button class="btn btn-k" data-fol="${esc(x.a)}">${fol ? "Seguindo" : "Seguir artista"}</button>
       <button class="btn btn-o" data-star="${x.id}" aria-pressed="${sv}">${sv ? "Salvo" : "Salvar"}</button>
       <button class="btn btn-o" data-cal="${x.id}">Pôr na agenda</button>
@@ -1023,17 +1050,19 @@ $("#city-btn").addEventListener("click", openCity);
 
 /* Delegated actions */
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-going],[data-wait],[data-cal],[data-ics],[data-fv],[data-ff],[data-unplace],[data-star],[data-fol],[data-unf],[data-watch],[data-vote],[data-pref],[data-theme-set],[data-close],[data-city],[data-bill],[data-plan],[data-sub],[data-share],[data-show],[data-rumor]");
+  const t = e.target.closest("[data-going],[data-wait],[data-wait-push],[data-cal],[data-ics],[data-fv],[data-ff],[data-unplace],[data-star],[data-fol],[data-unf],[data-watch],[data-vote],[data-pref],[data-theme-set],[data-close],[data-city],[data-bill],[data-plan],[data-sub],[data-share],[data-show],[data-rumor]");
   if (!t) return;
   const ds = t.dataset;
   if (ds.going) { const id = +ds.going, on = !S.going.includes(id); S.going = on ? S.going.concat(id) : S.going.filter(x => x !== id); save();
     t.setAttribute("aria-pressed", String(on)); t.textContent = on ? "✓ Eu vou" : "Eu vou";
     api("/api/going", {did: S.did, id, on}).then(() => loadGoing(id)).catch(() => {});
     toast(on ? (S.pushId ? "Marcado! No dia do show a gente te lembra." : "Marcado! Ative as notificações para receber o lembrete do dia.") : "Desmarcado"); return; }
-  if (ds.wait) { const id = +ds.wait, on = !S.saved.includes(id); S.saved = on ? S.saved.concat(id) : S.saved.filter(x => x !== id); save();
-    t.setAttribute("aria-pressed", String(on)); t.textContent = on ? "✓ Na lista de espera" : "Entrar na lista de espera";
+  if (ds.wait || ds.waitPush) { const id = +(ds.wait || ds.waitPush), on = ds.waitPush ? true : !S.saved.includes(id);
+    if (on !== S.saved.includes(id)) { S.saved = on ? S.saved.concat(id) : S.saved.filter(x => x !== id); save(); }
     $$(`[data-star="${id}"]`).forEach(b => { b.setAttribute("aria-pressed", String(on)); if (b.classList.contains("btn")) b.textContent = on ? "Salvo" : "Salvar"; });
-    toast(on ? "Você está na lista de espera" : "Saiu da lista de espera"); if (on && !S.pushId) setTimeout(() => toast("Ative as notificações no Perfil para receber o aviso"), 2300); return; }
+    if (on && !S.pushId && pushOK()) { t.disabled = true; t.textContent = "Ativando…"; pushEnable().finally(() => { refreshWait(id); if (S.pushId) toast("Pronto: você está na lista e vai ser avisado"); }); }
+    else { refreshWait(id); toast(on ? (S.pushId ? "Pronto: você está na lista e vai ser avisado" : "Você entrou na lista") : "Saiu da lista de espera"); }
+    return; }
   if (ds.cal) { openCal(+ds.cal); return; }
   if (ds.ics) { downloadIcs(+ds.ics, ds.sale); return; }
   if (ds.fv || ds.ff) { const k = ds.fv ? "venues" : "fests", n = ds.fv || ds.ff, has = S[k].some(v => norm(v) === norm(n));

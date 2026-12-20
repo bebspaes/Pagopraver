@@ -51,7 +51,7 @@ SITUACAO = {"confirmado", "boato"}
 VENDA = {"a_venda", "em_breve", "esgotado", "sem_venda", "desconhecido"}
 LOCAL = {"estadio", "arena", "casa_de_show", "festival", "outro"}
 TERMOMETRO = {"quente", "morno", "frio"}
-OPCIONAIS = {"t", "u", "cx", "od"}
+OPCIONAIS = {"t", "u", "cx", "od", "h", "hp"}
 CANCEL = {"cancelado", "adiado"}
 GENEROS = {"Rock", "Metal", "Pop", "Latino", "Eletrônica", "Hip hop", "R&B/Soul", "Indie", "Folk", "K-pop", "Variados"}
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
@@ -122,6 +122,9 @@ def validar(itens):
                 erros.append(f"{rot}: boato precisa de dl (texto da data prevista)")
         if "u" in x and not re.fullmatch(r"https://[^\s<>\"']+", str(x["u"])):
             erros.append(f"{rot}: u precisa ser um link https da página oficial de venda")
+        for k in ("h", "hp"):
+            if k in x and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(x[k])):
+                erros.append(f"{rot}: {k} precisa ser um horário HH:MM (ex.: 21:30)")
         if "cx" in x:
             if x["cx"] not in CANCEL:
                 erros.append(f"{rot}: cx precisa ser 'cancelado' ou 'adiado'")
@@ -152,7 +155,7 @@ def novo_item(base, proximo_id):
     x["id"] = proximo_id
     if x.get("st") == "confirmado":
         x.pop("t", None)
-    return {k: x[k] for k in CAMPOS + [o for o in ("t", "u", "cx", "od") if o in x]}
+    return {k: x[k] for k in CAMPOS + [o for o in ("t", "u", "cx", "od", "h", "hp") if o in x]}
 
 
 def aplicar(caminho, hoje):
