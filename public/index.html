@@ -792,7 +792,7 @@ async function spotifyReturn() {
       headers: {"Content-Type": "application/x-www-form-urlencoded"},
       body: new URLSearchParams({client_id: SPOTIFY_CLIENT_ID, grant_type: "authorization_code",
         code, redirect_uri: location.origin + "/", code_verifier: verifier})}).then(r => r.json());
-    if (!tok.access_token) throw 0;
+    if (!tok.access_token) throw new Error("token " + (tok.error || "") + " " + (tok.error_description || ""));
     const H = {headers: {Authorization: "Bearer " + tok.access_token}};
     const [top, fol] = await Promise.all([
       fetch("https://api.spotify.com/v1/me/top/artists?limit=50&time_range=medium_term", H).then(r => r.json()),
@@ -812,7 +812,7 @@ async function spotifyReturn() {
     const left = names.length - S.follows.filter(f => names.some(n => norm(n) === norm(f))).length;
     toast(added ? `Spotify conectado: ${added} artista${added > 1 ? "s" : ""} seguido${added > 1 ? "s" : ""}${matched.length ? ` · ${matched.length} já tem show ou boato no Brasil` : ""}${left > 0 && lim < Infinity ? ` · ${left} ficaram de fora no Grátis (ilimitado no Fã)` : ""}`
                 : "Você já seguia esses artistas por aqui.");
-  } catch (e) { toast("Não deu pra importar do Spotify. Tenta de novo."); }
+  } catch (e) { toast("Spotify: " + (e && e.message ? e.message : "erro desconhecido")); }
   sessionStorage.removeItem("ppv-spotify-verifier");
 }
 $("#spotify-import").addEventListener("click", spotifyImport);
