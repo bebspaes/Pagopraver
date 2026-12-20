@@ -915,6 +915,8 @@ function openShow(id) {
       <button class="btn btn-k" data-fol="${esc(x.a)}">${fol ? "Seguindo" : "Seguir artista"}</button>
       <button class="btn btn-o" data-star="${x.id}" aria-pressed="${sv}">${sv ? "Salvo" : "Salvar"}</button>
       <button class="btn btn-o" data-cal="${x.id}">Pôr na agenda</button>
+      ${x.cx === "cancelado" ? "" : `<a class="btn btn-o" href="https://www.setlist.fm/search?query=${encodeURIComponent(x.a)}" target="_blank" rel="noopener">Provável setlist</a>
+      <a class="btn btn-o" href="https://open.spotify.com/search/${encodeURIComponent(x.a + " setlist")}/playlists" target="_blank" rel="noopener">Ouvir no Spotify</a>`}
       <a class="btn btn-o" href="${stay}" target="_blank" rel="noopener">Onde ficar</a>
       <a class="btn btn-o" href="${STORAGE_URL}" target="_blank" rel="noopener sponsored">Guardar mala</a>
       <a class="btn btn-o" href="${TOURS_URL}" target="_blank" rel="noopener sponsored">Passeios</a>
