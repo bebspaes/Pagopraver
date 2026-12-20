@@ -769,13 +769,13 @@ function follow(a) {
 }
 
 /* Importar do Spotify (OAuth PKCE, sem segredo no navegador) */
-const SPOTIFY_CLIENT_ID = "03a46c01c0744b5c8362eef93facc7fd"; // preencher com o Client ID do app no Spotify for Developers
+const SPOTIFY_CLIENT_ID = "179463f9e9a64bd990b1c513450f0473"; // preencher com o Client ID do app no Spotify for Developers
 async function spotifyImport() {
   if (!SPOTIFY_CLIENT_ID) return toast("Importação do Spotify em ativação. Tenta de novo em breve.");
   const verifier = [...crypto.getRandomValues(new Uint8Array(48))].map(b => "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"[b % 66]).join("");
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
   const challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  sessionStorage.setItem("ppv-spotify-verifier", verifier);
+  sessionStorage.setItem("ppv-spotify-verifier", verifier); try { localStorage.setItem("ppv-spotify-verifier", verifier); } catch (e) {}
   const q = new URLSearchParams({client_id: SPOTIFY_CLIENT_ID, response_type: "code",
     redirect_uri: location.origin + "/", scope: "user-top-read user-follow-read",
     code_challenge_method: "S256", code_challenge: challenge, state: "ppv-spotify"});
@@ -784,7 +784,7 @@ async function spotifyImport() {
 async function spotifyReturn() {
   const q = new URLSearchParams(location.search);
   if (q.get("state") !== "ppv-spotify") return;
-  const code = q.get("code"), verifier = sessionStorage.getItem("ppv-spotify-verifier");
+  const code = q.get("code"), verifier = sessionStorage.getItem("ppv-spotify-verifier") || (() => { try { return localStorage.getItem("ppv-spotify-verifier"); } catch (e) { return null; } })();
   history.replaceState(null, "", location.pathname + "#perfil");
   if (!code || !verifier || !SPOTIFY_CLIENT_ID) return toast("Não deu pra conectar o Spotify. Tenta de novo.");
   try {
@@ -813,7 +813,7 @@ async function spotifyReturn() {
     toast(added ? `Spotify conectado: ${added} artista${added > 1 ? "s" : ""} seguido${added > 1 ? "s" : ""}${matched.length ? ` · ${matched.length} já tem show ou boato no Brasil` : ""}${left > 0 && lim < Infinity ? ` · ${left} ficaram de fora no Grátis (ilimitado no Fã)` : ""}`
                 : "Você já seguia esses artistas por aqui.");
   } catch (e) { toast("Spotify: " + (e && e.message ? e.message : "erro desconhecido")); }
-  sessionStorage.removeItem("ppv-spotify-verifier");
+  sessionStorage.removeItem("ppv-spotify-verifier"); try { localStorage.removeItem("ppv-spotify-verifier"); } catch (e) {}
 }
 $("#spotify-import").addEventListener("click", spotifyImport);
 spotifyReturn();
