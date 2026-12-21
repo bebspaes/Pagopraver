@@ -92,6 +92,28 @@ export class Store extends DurableObject {
     return r.ok ? "ok" : "fail:" + r.status;
   }
 
+
+  stats() {
+    const now = Date.now(), d30 = now - 30*864e5, d7 = now - 7*864e5;
+    const one = q => this.sql.exec(q).toArray()[0].n;
+    const subs = this.sql.exec("SELECT follows, watch, going, plan, created, updated FROM subs").toArray();
+    const parse = t => { try { return JSON.parse(t || "[]").length; } catch (e) { return 0; } };
+    return {
+      aparelhos: subs.length,
+      ativos7d: subs.filter(x => x.updated > d7).length,
+      ativos30d: subs.filter(x => x.updated > d30).length,
+      novos7d: subs.filter(x => x.created > d7).length,
+      artistasSeguidos: subs.reduce((a,x)=>a+parse(x.follows),0),
+      mediaArtistas: subs.length ? +(subs.reduce((a,x)=>a+parse(x.follows),0)/subs.length).toFixed(1) : 0,
+      listasEspera: subs.reduce((a,x)=>a+parse(x.watch),0),
+      euVou: one("SELECT COUNT(*) n FROM going"),
+      contas: one("SELECT COUNT(*) n FROM accounts"),
+      assinantesFa: one("SELECT COUNT(*) n FROM accounts WHERE status = 'authorized'"),
+      avisosEnviados: one("SELECT COUNT(*) n FROM outbox WHERE pushed = 1"),
+      geradoEm: new Date(now).toISOString()
+    };
+  }
+
   // ---------- Aparelhos ----------
   subscribe(body) {
     const s = body && body.sub;
@@ -450,6 +472,10 @@ export default {
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     const st = store(env);
     try {
+      if (url.pathname === "/api/stats") {
+        if (!env.ADMIN_KEY || url.searchParams.get("key") !== env.ADMIN_KEY) return json({ erro: "chave inválida" }, 401);
+        return json(st.stats());
+      }
       if (url.pathname === "/api/vapid") return json({ key: await st.publicKey() });
       if (url.pathname === "/api/inbox") {
         const ep = url.searchParams.get("endpoint");
