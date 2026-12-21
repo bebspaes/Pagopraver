@@ -7,7 +7,7 @@
 <script>
 const labels={aparelhos:"Aparelhos com notificação",ativos7d:"Ativos (7 dias)",ativos30d:"Ativos (30 dias)",novos7d:"Novos (7 dias)",artistasSeguidos:"Artistas seguidos (total)",mediaArtistas:"Média de artistas/aparelho",listasEspera:"Entradas em lista de espera",euVou:"“Eu vou” marcados",contas:"Contas criadas",assinantesFa:"Assinantes Fã ativos",avisosEnviados:"Avisos push enviados"};
 async function go(){const k=document.getElementById('k').value||localStorage.getItem('ppv-admin')||'';
- const r=await fetch('/api/stats?key='+encodeURIComponent(k)); if(!r.ok){alert('Chave inválida ou ADMIN_KEY não configurada na Cloudflare.');return}
+ const r=await fetch('/api/stats?key='+encodeURIComponent(k)); if(!r.ok){localStorage.removeItem('ppv-admin');document.getElementById('t').textContent='Chave inválida — confere a senha e tenta de novo.';return}
  localStorage.setItem('ppv-admin',k); const d=await r.json();
  document.getElementById('g').innerHTML=Object.keys(labels).map(x=>`<div class="card"><div class="n">${d[x]??0}</div><div class="l">${labels[x]}</div></div>`).join('');
  document.getElementById('t').textContent='Atualizado em '+new Date(d.geradoEm).toLocaleString('pt-BR');}
