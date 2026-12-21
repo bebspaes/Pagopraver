@@ -1,0 +1,375 @@
+{
+ "adicionar": [
+  {
+   "a": "Manu Chao",
+   "e": "Festival do Brasil (posse presidencial)",
+   "g": "Latino",
+   "st": "confirmado",
+   "d": "2027-01-05",
+   "dl": "",
+   "c": "Brasília",
+   "uf": "DF",
+   "v": "Esplanada dos Ministérios",
+   "vt": "festival",
+   "p": "",
+   "s": "sem_venda",
+   "ns": "",
+   "nl": "",
+   "tp": "",
+   "n": "Show gratuito no Festival do Brasil, na posse presidencial. Programação das 11h às 23h; horário individual ainda não divulgado.",
+   "src": "moodgate.com.br"
+  },
+  {
+   "a": "Revisiting Creedence",
+   "e": "Revisiting Creedence Tour 2027",
+   "g": "Rock",
+   "st": "confirmado",
+   "d": "2027-04-16",
+   "dl": "",
+   "c": "Belo Horizonte",
+   "uf": "MG",
+   "v": "Arena Hall",
+   "vt": "arena",
+   "p": "",
+   "s": "em_breve",
+   "ns": "2026-12-21T19:00",
+   "nl": "Venda geral",
+   "tp": "Blueticket",
+   "n": "Dan McGuinness e Kurt Griffey celebram o legado do Creedence Clearwater Revival. Venda a partir de 21/12 às 19h na Blueticket.",
+   "src": "cenariominas.com.br",
+   "h": "22:00",
+   "hp": "20:00"
+  },
+  {
+   "a": "Revisiting Creedence",
+   "e": "Revisiting Creedence South American Tour 2027",
+   "g": "Rock",
+   "st": "confirmado",
+   "d": "2027-04-22",
+   "dl": "",
+   "c": "São Paulo",
+   "uf": "SP",
+   "v": "Espaço Unimed",
+   "vt": "casa_de_show",
+   "p": "R$ 190–740",
+   "s": "a_venda",
+   "ns": "",
+   "nl": "",
+   "tp": "Ticket360",
+   "n": "Dan McGuinness e Kurt Griffey celebram o legado do Creedence Clearwater Revival. Ingressos à venda desde 20/12 na Ticket360.",
+   "src": "headbangersnews.com.br",
+   "h": "21:00",
+   "hp": "19:00"
+  },
+  {
+   "a": "Mayra Andrade",
+   "e": "A7RIKA NATIONS",
+   "g": "Variados",
+   "st": "confirmado",
+   "d": "2027-09-03",
+   "dl": "",
+   "c": "Belo Horizonte",
+   "uf": "MG",
+   "v": "A Autêntica",
+   "vt": "casa_de_show",
+   "p": "",
+   "s": "a_venda",
+   "ns": "",
+   "nl": "",
+   "tp": "Shotgun",
+   "n": "Show conjunto com Seun Kuti & Egypt 80 pela A7RIKA NATIONS. Ingressos à venda na Shotgun.",
+   "src": "portalpopcyber.com",
+   "h": "20:00"
+  },
+  {
+   "a": "Mayra Andrade",
+   "e": "A7RIKA NATIONS",
+   "g": "Variados",
+   "st": "confirmado",
+   "d": "2027-09-04",
+   "dl": "",
+   "c": "Brasília",
+   "uf": "DF",
+   "v": "Birosca do Conic",
+   "vt": "casa_de_show",
+   "p": "",
+   "s": "a_venda",
+   "ns": "",
+   "nl": "",
+   "tp": "Shotgun",
+   "n": "Show conjunto com Seun Kuti & Egypt 80 pela A7RIKA NATIONS. Ingressos à venda na Shotgun.",
+   "src": "portalpopcyber.com",
+   "h": "19:00"
+  },
+  {
+   "a": "Mayra Andrade",
+   "e": "A7RIKA NATIONS",
+   "g": "Variados",
+   "st": "confirmado",
+   "d": "2027-09-10",
+   "dl": "",
+   "c": "Rio de Janeiro",
+   "uf": "RJ",
+   "v": "Circo Voador",
+   "vt": "casa_de_show",
+   "p": "",
+   "s": "a_venda",
+   "ns": "",
+   "nl": "",
+   "tp": "Shotgun",
+   "n": "Show conjunto com Seun Kuti & Egypt 80 pela A7RIKA NATIONS. Ingressos à venda na Shotgun.",
+   "src": "portalpopcyber.com"
+  },
+  {
+   "a": "Mayra Andrade",
+   "e": "A7RIKA NATIONS",
+   "g": "Variados",
+   "st": "confirmado",
+   "d": "2027-09-12",
+   "dl": "",
+   "c": "Salvador",
+   "uf": "BA",
+   "v": "",
+   "vt": "outro",
+   "p": "",
+   "s": "a_venda",
+   "ns": "",
+   "nl": "",
+   "tp": "Shotgun",
+   "n": "Show conjunto com Seun Kuti & Egypt 80 pela A7RIKA NATIONS. Ingressos à venda na Shotgun. Local ainda não divulgado.",
+   "src": "portalpopcyber.com"
+  }
+ ],
+ "atualizar": [
+  {
+   "id": 212,
+   "s": "a_venda",
+   "ns": "",
+   "nl": "",
+   "hp": "17:00",
+   "n": "Data extra após a primeira data esgotar. Venda geral aberta em 21/12 às 10h na Eventim; portões às 17h.",
+   "src": "wikimetal.com.br"
+  },
+  {
+   "id": 4,
+   "s": "a_venda",
+   "p": "R$ 295–2.600",
+   "n": "Show confirmado em 06/01/2027: o Grupo On Line assumiu a produção local com a Fênix. Venda retomada em 21/12 na Fever e na loja oficial no Shopping da Bahia.",
+   "src": "festas.me"
+  },
+  {
+   "id": 5,
+   "s": "a_venda",
+   "p": "R$ 360–2.500",
+   "h": "21:00",
+   "hp": "16:00",
+   "n": "Venda retomada em 20/12 na Fever, com nova produção local; ingressos comprados antes da suspensão serão reemitidos.",
+   "src": "festas.me"
+  },
+  {
+   "id": 1,
+   "hp": "16:00"
+  },
+  {
+   "id": 6,
+   "hp": "16:00"
+  },
+  {
+   "id": 7,
+   "hp": "16:00",
+   "s": "a_venda",
+   "tp": "Eventim"
+  },
+  {
+   "id": 8,
+   "h": "21:00",
+   "hp": "15:00"
+  },
+  {
+   "id": 16,
+   "h": "20:30"
+  },
+  {
+   "id": 312,
+   "h": "19:00"
+  },
+  {
+   "id": 313,
+   "h": "19:00"
+  },
+  {
+   "id": 314,
+   "h": "19:00"
+  },
+  {
+   "id": 181,
+   "v": "A Autêntica",
+   "vt": "casa_de_show",
+   "s": "a_venda",
+   "tp": "Shotgun",
+   "h": "20:00",
+   "n": "Show conjunto com Mayra Andrade pela A7RIKA NATIONS. Ingressos à venda na Shotgun.",
+   "src": "portalpopcyber.com"
+  },
+  {
+   "id": 182,
+   "v": "Birosca do Conic",
+   "vt": "casa_de_show",
+   "s": "a_venda",
+   "tp": "Shotgun",
+   "h": "19:00",
+   "n": "Show conjunto com Mayra Andrade pela A7RIKA NATIONS. Ingressos à venda na Shotgun.",
+   "src": "portalpopcyber.com"
+  },
+  {
+   "id": 183,
+   "n": "Show conjunto com Mayra Andrade pela A7RIKA NATIONS; classificação 18 anos. Ingressos à venda na Shotgun.",
+   "src": "portalpopcyber.com"
+  },
+  {
+   "id": 184,
+   "n": "Show conjunto com Mayra Andrade pela A7RIKA NATIONS; local ainda não divulgado. Ingressos à venda na Shotgun.",
+   "src": "portalpopcyber.com"
+  },
+  {
+   "id": 9,
+   "hp": "16:00"
+  },
+  {
+   "id": 10,
+   "hp": "16:00"
+  },
+  {
+   "id": 11,
+   "hp": "16:00"
+  },
+  {
+   "id": 12,
+   "hp": "16:00"
+  },
+  {
+   "id": 17,
+   "hp": "16:00"
+  },
+  {
+   "id": 273,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 274,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 275,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 276,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 277,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 278,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 279,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 280,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 281,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 282,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 283,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 284,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 285,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 286,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 287,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 288,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 289,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 290,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 291,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 292,
+   "ns": "",
+   "nl": ""
+  },
+  {
+   "id": 180,
+   "n": "Data solo de Seun Kuti & Egypt 80 na turnê A7RIKA NATIONS; local ainda não divulgado.",
+   "src": "portalpopcyber.com"
+  },
+  {
+   "id": 185,
+   "n": "Data solo de Seun Kuti & Egypt 80 na turnê A7RIKA NATIONS; local ainda não divulgado.",
+   "src": "portalpopcyber.com"
+  },
+  {
+   "id": 186,
+   "n": "Data solo de Seun Kuti & Egypt 80 na turnê A7RIKA NATIONS; local ainda não divulgado.",
+   "src": "portalpopcyber.com"
+  },
+  {
+   "id": 187,
+   "n": "Data solo de Seun Kuti & Egypt 80 na turnê A7RIKA NATIONS; local ainda não divulgado.",
+   "src": "portalpopcyber.com"
+  }
+ ]
+}
