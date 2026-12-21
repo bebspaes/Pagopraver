@@ -474,7 +474,7 @@ export default {
     try {
       if (url.pathname === "/api/stats") {
         if (!env.ADMIN_KEY || url.searchParams.get("key") !== env.ADMIN_KEY) return json({ erro: "chave inválida" }, 401);
-        return json(st.stats());
+        return json(await st.stats());
       }
       if (url.pathname === "/api/vapid") return json({ key: await st.publicKey() });
       if (url.pathname === "/api/inbox") {
