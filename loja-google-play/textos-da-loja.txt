@@ -1,0 +1,38 @@
+NOME DO APP (até 30 caracteres)
+Pago Pra Ver: shows no Brasil
+
+DESCRIÇÃO CURTA (até 80 caracteres)
+Shows internacionais no Brasil: avisos de pré-venda, datas extras e boatos.
+
+DESCRIÇÃO COMPLETA (até 4.000 caracteres)
+Seu artista favorito vem pro Brasil? O Pago Pra Ver avisa no seu celular.
+
+Reunimos num lugar só os shows internacionais confirmados no Brasil, as datas de pré-venda e venda geral e os boatos de quem pode vir, cada um com fonte e termômetro.
+
+O QUE VOCÊ ENCONTRA
+• Agenda completa de shows internacionais, com filtro por cidade, gênero e tipo de show
+• Vendas abrindo: contagem regressiva para pré-venda e venda geral, com a bilheteria oficial
+• Boatos com termômetro (quente, morno, frio) e a fonte de cada um
+• Aviso quando um show é cancelado ou adiado, ou muda de local ou data
+• Lista de espera para show esgotado: avisamos se aparecer data extra
+• Seguir locais e festivais para saber quando anunciam atração nova
+• "Eu vou": marque os shows que você vai e veja quantos fãs também vão
+• Pôr o show na agenda do celular, com horário dos portões
+• Guias dos locais: como chegar, onde ficar e dicas
+• Votação: diga quem você quer ver no Brasil
+
+Grátis, com anúncios. Alertas de até 3 artistas.
+
+O Pago Pra Ver não vende ingressos. Os links levam sempre à bilheteria oficial de cada show.
+
+Site: pagopravershows.com.br
+Instagram: @pagopraver.shows
+
+CATEGORIA
+Música e áudio (alternativa: Entretenimento)
+
+E-MAIL DE CONTATO
+(use o seu e-mail de desenvolvedor)
+
+POLÍTICA DE PRIVACIDADE
+https://pagopravershows.com.br/privacidade.html

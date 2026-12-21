@@ -43,6 +43,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-radius:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.storeapp [data-store-hide]{display:none!important}
 </style>
 </head>
 <body>
@@ -194,7 +195,7 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
     <div class="sec-h"><h2>Boatos quentes</h2><a class="link" href="#boatos">Todos <svg><use href="#i-chev"/></svg></a></div>
     <div class="hot" id="hot-list"></div>
   </div>
-  <div class="promo">
+  <div class="promo" data-store-hide>
     <h3>Pré-venda sem susto</h3>
     <p>Com o plano Fã, você recebe o aviso no minuto do anúncio e um lembrete 1 hora antes de abrir a fila, com o cartão que dá acesso.</p>
     <button class="btn btn-k" type="button" data-open="plans">Ver planos</button>
@@ -557,6 +558,11 @@ const longDate = s => { const d = pd(s); return `${SEM[d.getDay()]}, ${d.getDate
 const VT = {estadio:"Estádio",arena:"Arena",casa_de_show:"Casa de show",festival:"Festival",outro:"Outro"};
 const SALE = {a_venda:["À venda","t-venda"],em_breve:["Abre em breve","t-breve"],esgotado:["Esgotado","t-esg"],sem_venda:["Sem venda","t-sem"],desconhecido:["A confirmar","t-desc"]};
 const KEY = "ppv-app-v1";
+/* App da Google Play (TWA): a loja não permite assinar por fora dentro do app, então lá some a compra do Fã */
+const STOREAPP = (() => { try {
+  if (document.referrer.startsWith("android-app://") || new URLSearchParams(location.search).get("app") === "play") sessionStorage.setItem("ppv-store", "1");
+  return sessionStorage.getItem("ppv-store") === "1"; } catch (e) { return false; } })();
+if (STOREAPP) document.documentElement.classList.add("storeapp");
 const NEWUSER = (() => { try { return !localStorage.getItem("ppv-app-v1"); } catch (e) { return false; } })();
 let S = {city:"", follows:[], venues:[], fests:[], going:[], did:"", onboarded:false, saved:[], watch:[], votes:[], extra:[], plan:"Grátis", bill:"anual", read:[], prefs:{anuncio:true,prevenda:true,boato:true,extra:false}, theme:""};
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
@@ -1004,6 +1010,7 @@ const PLANS = [
 ];
 const brl = v => v.toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
 function openPlans() {
+  if (STOREAPP) return openPlansStore();
   const b = S.bill;
   openSheet(head("Planos") + `<div class="sh-body"><div class="bill" role="group" aria-label="Cobrança"><button data-bill="mensal" aria-pressed="${b === "mensal"}">Mensal</button><button data-bill="anual" aria-pressed="${b === "anual"}">Anual</button></div>
     <p class="save">${b === "anual" ? "No anual sai 32% mais barato" : "Mude para o anual e economize 32%"}</p>
@@ -1012,6 +1019,15 @@ function openPlans() {
     <p class="fine">Os avisos saem quando a agenda é atualizada: conferimos anúncios, bilheterias e notícias 2 vezes por dia, de manhã. Lembretes de pré-venda saem na hora marcada.</p>
     <p class="fine">Pagamento pelo Mercado Pago, no cartão de crédito. Renova sozinho e você cancela quando quiser, aqui no app.</p>
     ${S.plan === "Fã" ? "" : `<button class="linkbtn" type="button" data-sub="restore">Já sou assinante</button>`}</div>`);
+}
+function openPlansStore() {
+  const p = PLANS[0];
+  openSheet(head("Seu plano") + `<div class="sh-body">
+    <div class="pl" aria-pressed="${S.plan === "Grátis"}"><span class="top2"><h3>${S.plan === "Fã" ? "Fã" : "Grátis"}</h3></span>
+      <ul>${(S.plan === "Fã" ? PLANS[1] : p).f.map(f => `<li>${f}</li>`).join("")}</ul></div>
+    ${S.plan === "Fã" ? `<div class="row2"><button class="btn btn-o" type="button" data-plan="Fã">Ver minha assinatura</button></div>`
+      : `<p class="fine">Já tem assinatura do Pago Pra Ver? Entre com o e-mail e o código de assinante para liberar o seu plano aqui.</p>
+    <div class="row2"><button class="btn btn-y" type="button" data-sub="restore">Já sou assinante</button></div>`}</div>`);
 }
 /* ===== Assinatura (Mercado Pago) ===== */
 const fmtD = t => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleDateString("pt-BR"); };
@@ -1030,6 +1046,7 @@ function applyMe(j) {
   save(); renderAll(); setTimeout(fillAdsense, 50);
 }
 function openCheckout() {
+  if (STOREAPP) return openPlansStore();
   const b = S.bill, p = PLANS[1];
   openSheet(head("Assinar o Fã") + `<div class="sh-body">
     <p class="sub" style="margin:0">${b === "anual" ? `${brl(p.a)} por ano (sai a ${brl(Math.ceil(p.a / 12 * 100) / 100)} por mês)` : `${brl(p.m)} por mês`}. <button class="linkbtn" type="button" data-bill="${b === "anual" ? "mensal" : "anual"}" data-then="checkout">Prefiro o ${b === "anual" ? "mensal" : "anual"}</button></p>
@@ -1171,13 +1188,15 @@ function houseAds() {
   const a = [
     {ic:"i-bell", t:"Sem anúncios e com aviso de pré-venda", s:"Plano Fã por R$ 3,33 por mês no anual", cta:"Ver planos", act:"plans"}
   ];
+  if (STOREAPP) a.length = 0;
   if (!isStandalone()) a.push({ic:"i-home", t:"Instale o Pago Pra Ver", s:"Abra direto da tela inicial, como um app", cta:"Instalar", act:"install"});
   prodsOn().slice(0, 3).forEach(p => a.push({ic:"i-star", t:p.n + " para o show", s:p.d, cta:"Ver oferta", url:p.u}));
   return a;
 }
 function adCard(i) {
   if (ADSENSE_CLIENT && S.consent === "all") return `<div class="adw"><span class="lbl ad-l" style="position:static;display:inline-block;margin-bottom:4px">Publicidade</span><ins class="adsbygoogle adsense" style="display:block" data-ad-client="${ADSENSE_CLIENT}" data-ad-slot="${ADSENSE_SLOT}" data-ad-format="fluid" data-full-width-responsive="true"></ins></div>`;
-  const list = houseAds(), a = list[(i || 0) % list.length];
+  const list = houseAds(); if (!list.length) return "";
+  const a = list[(i || 0) % list.length];
   const go = a.url ? `<a class="go" href="${esc(a.url)}" target="_blank" rel="noopener sponsored">${a.cta}</a>` : `<button class="go" type="button" data-adact="${a.act}">${a.cta}</button>`;
   return `<div class="adw"><span class="lbl">Anúncio</span><div class="ad"><span class="ic"><svg><use href="#${a.ic}"/></svg></span><span class="tx"><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span>${go}</div></div>`;
 }

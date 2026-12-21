@@ -469,6 +469,14 @@ const store = env => env.STORE.get(env.STORE.idFromName("main"));
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Liga o app da Google Play ao site (sem a barra do navegador). As impressões digitais
+    // (SHA-256 da chave de assinatura) ficam na variável TWA_SHA256 da Cloudflare, separadas por vírgula.
+    if (url.pathname === "/.well-known/assetlinks.json") {
+      const fps = String(env.TWA_SHA256 || "").split(/[,\s]+/).map(f => f.trim().toUpperCase()).filter(f => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(f));
+      const body = fps.length ? [{ relation: ["delegate_permission/common.handle_all_urls"],
+        target: { namespace: "android_app", package_name: env.TWA_PACKAGE || "br.com.pagopravershows.twa", sha256_cert_fingerprints: fps } }] : [];
+      return new Response(JSON.stringify(body), { headers: { "content-type": "application/json", "cache-control": "public, max-age=300" } });
+    }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     const st = store(env);
     try {
