@@ -1,0 +1,212 @@
+{
+ "adicionar": [
+  {
+   "a": "Wild Nothing",
+   "e": "Gemini na íntegra",
+   "g": "Indie",
+   "st": "confirmado",
+   "d": "2027-02-18",
+   "dl": "",
+   "c": "São Paulo",
+   "uf": "SP",
+   "v": "Cine Joia",
+   "vt": "casa_de_show",
+   "p": "",
+   "s": "a_venda",
+   "ns": "",
+   "nl": "",
+   "tp": "Ingresse",
+   "n": "Show único no Brasil, pela Balaclava Records, com repertório centrado no álbum de estreia, Gemini. Ingressos à venda na Ingresse.",
+   "src": "vagalume.com.br",
+   "h": "21:30",
+   "hp": "20:00"
+  },
+  {
+   "a": "Lifehouse",
+   "e": "Best of Acoustic",
+   "g": "Rock",
+   "st": "confirmado",
+   "d": "2027-03-12",
+   "dl": "",
+   "c": "Curitiba",
+   "uf": "PR",
+   "v": "Tork n' Roll",
+   "vt": "casa_de_show",
+   "p": "",
+   "s": "a_venda",
+   "ns": "",
+   "nl": "",
+   "tp": "101 Tickets",
+   "n": "Primeira turnê no Brasil, em formato acústico. Local trocado por casa maior após esgotar; ingressos na 101 Tickets.",
+   "src": "escutai.com"
+  },
+  {
+   "a": "Lifehouse",
+   "e": "Best of Acoustic",
+   "g": "Rock",
+   "st": "confirmado",
+   "d": "2027-03-13",
+   "dl": "",
+   "c": "São Paulo",
+   "uf": "SP",
+   "v": "Audio",
+   "vt": "casa_de_show",
+   "p": "R$ 230–700",
+   "s": "a_venda",
+   "ns": "",
+   "nl": "",
+   "tp": "101 Tickets",
+   "n": "Primeira turnê no Brasil, em formato acústico. Local trocado por casa maior após esgotar; ingressos na 101 Tickets.",
+   "src": "escutai.com",
+   "h": "21:00",
+   "hp": "19:00"
+  },
+  {
+   "a": "Lifehouse",
+   "e": "Best of Acoustic",
+   "g": "Rock",
+   "st": "confirmado",
+   "d": "2027-03-14",
+   "dl": "",
+   "c": "Belo Horizonte",
+   "uf": "MG",
+   "v": "Mister Rock",
+   "vt": "casa_de_show",
+   "p": "",
+   "s": "a_venda",
+   "ns": "",
+   "nl": "",
+   "tp": "101 Tickets",
+   "n": "Primeira turnê no Brasil, em formato acústico. Ingressos na 101 Tickets.",
+   "src": "escutai.com"
+  },
+  {
+   "a": "Lifehouse",
+   "e": "Best of Acoustic",
+   "g": "Rock",
+   "st": "confirmado",
+   "d": "2027-03-16",
+   "dl": "",
+   "c": "Rio de Janeiro",
+   "uf": "RJ",
+   "v": "Teatro Clara Nunes",
+   "vt": "casa_de_show",
+   "p": "",
+   "s": "a_venda",
+   "ns": "",
+   "nl": "",
+   "tp": "101 Tickets",
+   "n": "Primeira turnê no Brasil, em formato acústico. Local trocado por casa maior após esgotar; ingressos na 101 Tickets.",
+   "src": "escutai.com"
+  },
+  {
+   "a": "Patrick Watson",
+   "e": "Estreia no Brasil",
+   "g": "Indie",
+   "st": "confirmado",
+   "d": "2027-04-09",
+   "dl": "",
+   "c": "São Paulo",
+   "uf": "SP",
+   "v": "Cine Joia",
+   "vt": "casa_de_show",
+   "p": "",
+   "s": "a_venda",
+   "ns": "",
+   "nl": "",
+   "tp": "Ingresse",
+   "n": "Primeiro show no Brasil, pela Balaclava Records. Ingressos à venda na Ingresse.",
+   "src": "headbangersnews.com.br",
+   "h": "21:30",
+   "hp": "20:00"
+  },
+  {
+   "a": "Revisiting Creedence",
+   "e": "Revisiting Creedence Tour 2027",
+   "g": "Rock",
+   "st": "confirmado",
+   "d": "2027-04-21",
+   "dl": "",
+   "c": "Natal",
+   "uf": "RN",
+   "v": "Teatro Riachuelo",
+   "vt": "casa_de_show",
+   "p": "",
+   "s": "a_venda",
+   "ns": "",
+   "nl": "",
+   "tp": "Blueticket",
+   "n": "Primeira apresentação em Natal, celebrando o legado do Creedence Clearwater Revival. Ingressos à venda na Blueticket.",
+   "src": "ibandrn.com.br"
+  }
+ ],
+ "atualizar": [
+  {
+   "id": 1,
+   "h": "21:00",
+   "src": "begoldjournal.com"
+  },
+  {
+   "id": 9,
+   "h": "20:00",
+   "src": "curitibacult.com.br"
+  },
+  {
+   "id": 10,
+   "h": "20:00",
+   "src": "eventim.com.br"
+  },
+  {
+   "id": 11,
+   "h": "20:00",
+   "src": "eventim.com.br"
+  },
+  {
+   "id": 16,
+   "hp": "16:00",
+   "src": "melevaproshow.com.br"
+  },
+  {
+   "id": 19,
+   "h": "20:00",
+   "hp": "16:00",
+   "src": "bairrodeperdizes.com.br"
+  },
+  {
+   "id": 20,
+   "h": "21:00",
+   "hp": "18:30",
+   "src": "livepass.com.br"
+  },
+  {
+   "id": 21,
+   "h": "21:00",
+   "hp": "17:30",
+   "src": "eventim.com.br"
+  },
+  {
+   "id": 23,
+   "hp": "16:00",
+   "src": "eventim.com.br"
+  },
+  {
+   "id": 22,
+   "h": "20:00",
+   "hp": "16:00",
+   "src": "someiaentrada.com.br"
+  },
+  {
+   "id": 24,
+   "h": "20:00",
+   "hp": "16:00",
+   "src": "someiaentrada.com.br"
+  },
+  {
+   "id": 319,
+   "s": "a_venda",
+   "ns": "",
+   "nl": "",
+   "n": "Dan McGuinness e Kurt Griffey celebram o legado do Creedence Clearwater Revival. Venda aberta em 21/12 às 19h na Blueticket."
+  }
+ ]
+}
