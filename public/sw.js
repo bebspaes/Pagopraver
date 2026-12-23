@@ -1,7 +1,7 @@
 // Service worker do Pago Pra Ver:
 // - guarda o app no aparelho para abrir rápido e funcionar sem internet;
 // - recebe as notificações (push) e mostra os avisos.
-const CACHE = "ppv-v49";
+const CACHE = "ppv-v50";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-180.png", "./icons/icon-maskable-512.png", "./icons/favicon-32.png", "./privacidade.html"];
 
 self.addEventListener("install", e => {
