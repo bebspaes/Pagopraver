@@ -4,12 +4,34 @@
 <h1>🎟️ Pago Pra Ver — números</h1>
 <p id="form"><input id="k" type="password" placeholder="Chave de admin"> <button onclick="go()">Ver</button></p>
 <div class="grid" id="g"></div><p id="t" style="color:#888"></p>
+<section id="cort" style="display:none;margin-top:28px">
+<h1>🎁 Dar Fã de cortesia</h1>
+<p style="color:#aaa;font-size:14px;margin-top:-6px">Gera um código de assinante. A pessoa entra em Perfil → Mudar → "Já sou assinante" com o e-mail e o código.</p>
+<p><input id="c-mail" type="email" placeholder="E-mail da pessoa" style="width:100%;max-width:340px;box-sizing:border-box"></p>
+<p><select id="c-days" style="font-size:16px;padding:10px;border-radius:10px"><option value="0">Sem prazo</option><option value="30">30 dias</option><option value="90">90 dias</option><option value="365">1 ano</option></select>
+<input id="c-note" placeholder="Anotação (ex.: testador)" style="max-width:200px"> <button onclick="grant()">Gerar código</button></p>
+<p id="c-out" style="font-size:18px"></p>
+<div id="c-list"></div>
+</section>
 <script>
-const labels={aparelhos:"Aparelhos com notificação",ativos7d:"Ativos (7 dias)",ativos30d:"Ativos (30 dias)",novos7d:"Novos (7 dias)",artistasSeguidos:"Artistas seguidos (total)",mediaArtistas:"Média de artistas/aparelho",listasEspera:"Entradas em lista de espera",euVou:"“Eu vou” marcados",contas:"Contas criadas",assinantesFa:"Assinantes Fã ativos",avisosEnviados:"Avisos push enviados"};
+const labels={aparelhos:"Aparelhos com notificação",ativos7d:"Ativos (7 dias)",ativos30d:"Ativos (30 dias)",novos7d:"Novos (7 dias)",artistasSeguidos:"Artistas seguidos (total)",mediaArtistas:"Média de artistas/aparelho",listasEspera:"Entradas em lista de espera",euVou:"“Eu vou” marcados",contas:"Contas criadas",assinantesFa:"Assinantes Fã ativos",cortesias:"Cortesias ativas",avisosEnviados:"Avisos push enviados"};
 async function go(){const k=document.getElementById('k').value||localStorage.getItem('ppv-admin')||'';
  const r=await fetch('/api/stats?key='+encodeURIComponent(k)); if(!r.ok){localStorage.removeItem('ppv-admin');document.getElementById('t').textContent='Chave inválida — confere a senha e tenta de novo.';return}
  localStorage.setItem('ppv-admin',k); const d=await r.json();
  document.getElementById('g').innerHTML=Object.keys(labels).map(x=>`<div class="card"><div class="n">${d[x]??0}</div><div class="l">${labels[x]}</div></div>`).join('');
  document.getElementById('t').textContent='Atualizado em '+new Date(d.geradoEm).toLocaleString('pt-BR');}
+const K=()=>localStorage.getItem('ppv-admin')||'';
+const fd=t=>t?new Date(t).toLocaleDateString('pt-BR'):'sem prazo';
+const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function list(){const r=await fetch('/api/admin/cortesias?key='+encodeURIComponent(K()));if(!r.ok)return;const d=await r.json();
+ document.getElementById('cort').style.display='block';
+ document.getElementById('c-list').innerHTML=d.length?'<h3 style="font-size:15px;color:#aaa">Cortesias ativas</h3>'+d.map(c=>`<div class="card" style="margin-bottom:8px"><b style="color:#ffd400;letter-spacing:2px">${esc(c.code)}</b> · ${esc(c.email)}<div class="l">${esc(c.note||'')} · vale até: ${fd(c.until)} <button style="font-size:13px;padding:4px 10px;margin-left:8px;background:#333;color:#eee" onclick="revoke('${esc(c.code)}')">Revogar</button></div></div>`).join(''):'';}
+async function grant(){const out=document.getElementById('c-out');out.textContent='Gerando…';
+ const r=await fetch('/api/admin/grant',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:K(),email:document.getElementById('c-mail').value,days:document.getElementById('c-days').value,note:document.getElementById('c-note').value})});
+ const j=await r.json(); if(j.error||j.erro){out.textContent='Erro: '+(j.error||j.erro);return}
+ out.innerHTML=`Código: <b style="color:#ffd400;letter-spacing:3px">${esc(j.code)}</b> para ${esc(j.email)} (${fd(j.until)})`; document.getElementById('c-mail').value=''; list();}
+async function revoke(code){if(!confirm('Revogar a cortesia '+code+'?'))return;
+ await fetch('/api/admin/revoke',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:K(),code})}); list();}
+const _go=go; go=async function(){await _go(); list();};
 if(localStorage.getItem('ppv-admin'))go();
 </script></html>

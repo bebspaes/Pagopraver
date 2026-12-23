@@ -109,6 +109,7 @@ export class Store extends DurableObject {
       euVou: one("SELECT COUNT(*) n FROM going"),
       contas: one("SELECT COUNT(*) n FROM accounts"),
       assinantesFa: one("SELECT COUNT(*) n FROM accounts WHERE status = 'authorized'"),
+      cortesias: one("SELECT COUNT(*) n FROM accounts WHERE status = 'cortesia'"),
       avisosEnviados: one("SELECT COUNT(*) n FROM outbox WHERE pushed = 1"),
       geradoEm: new Date(now).toISOString()
     };
@@ -198,6 +199,7 @@ export class Store extends DurableObject {
     const a = this.acct(uid);
     if (!a) return "Grátis";
     if (a.status === "authorized") return "Fã";
+    if (a.status === "cortesia") return !a.until || a.until > Date.now() ? "Fã" : "Grátis"; // cortesia sem prazo: until = 0
     return a.until > Date.now() ? "Fã" : "Grátis"; // cancelada: vale até o fim do período pago
   }
   async mp(path, method = "GET", body) {
@@ -275,6 +277,28 @@ export class Store extends DurableObject {
     const a = this.sql.exec("SELECT * FROM accounts WHERE email = ? AND code = ? ORDER BY created DESC LIMIT 1", email, code).toArray()[0];
     if (!a) throw new Error("não achei assinatura com esse e-mail e código");
     return this.view(await this.refresh(a, true));
+  }
+  // ---------- Cortesias (Fã grátis dado pelo dono, sem Mercado Pago) ----------
+  grant(b) {
+    const email = String(b.email || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) throw new Error("e-mail inválido");
+    const days = Math.max(0, Math.min(3650, parseInt(b.days, 10) || 0));
+    const note = String(b.note || "").slice(0, 80);
+    const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), x => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x % 32]).join("");
+    const uid = crypto.randomUUID(), now = Date.now();
+    this.sql.exec("INSERT INTO accounts (uid, code, email, bill, status, until, next, created, checked) VALUES (?, ?, ?, 'cortesia', 'cortesia', ?, ?, ?, ?)",
+      uid, code, email, days ? now + days * 864e5 : 0, note, now, now);
+    return { email, code, until: days ? now + days * 864e5 : 0, note };
+  }
+  revoke(code) {
+    const c = String(code || "").trim().toUpperCase();
+    const n = this.sql.exec("SELECT COUNT(*) n FROM accounts WHERE code = ? AND status = 'cortesia'", c).one().n;
+    if (!n) throw new Error("cortesia não encontrada");
+    this.sql.exec("UPDATE accounts SET status = 'revogado', until = 0 WHERE code = ? AND status = 'cortesia'", c);
+    return { ok: true };
+  }
+  cortesias() {
+    return this.sql.exec("SELECT email, code, until, next AS note, created FROM accounts WHERE status = 'cortesia' ORDER BY created DESC").toArray();
   }
   async cancel(uid) {
     const a = this.acct(uid);
@@ -483,6 +507,15 @@ export default {
       if (url.pathname === "/api/stats") {
         if (!env.ADMIN_KEY || url.searchParams.get("key") !== env.ADMIN_KEY) return json({ erro: "chave inválida" }, 401);
         return json(await st.stats());
+      }
+      if (url.pathname.startsWith("/api/admin/")) {
+        const b = request.method === "POST" ? await request.json().catch(() => ({})) : {};
+        const key = b.key || url.searchParams.get("key");
+        if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) return json({ erro: "chave inválida" }, 401);
+        if (url.pathname === "/api/admin/cortesias") return json(await st.cortesias());
+        if (url.pathname === "/api/admin/grant" && request.method === "POST") return json(await st.grant(b));
+        if (url.pathname === "/api/admin/revoke" && request.method === "POST") return json(await st.revoke(b.code));
+        return json({ erro: "rota desconhecida" }, 404);
       }
       if (url.pathname === "/api/vapid") return json({ key: await st.publicKey() });
       if (url.pathname === "/api/inbox") {

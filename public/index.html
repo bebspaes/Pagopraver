@@ -1018,6 +1018,7 @@ const fmtD = t => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleDate
 function planSub() {
   if (S.plan !== "Fã" || !S.acct) return "Alertas de até 3 artistas";
   const a = S.acct, per = a.bill === "mensal" ? "Mensal" : "Anual";
+  if (a.status === "cortesia") return a.until ? `Cortesia · vale até ${fmtD(a.until)}` : "Cortesia · sem prazo";
   if (a.status === "authorized") return `${per}${a.next ? " · renova em " + fmtD(a.next) : ""}`;
   return `${per} · cancelado, vale até ${fmtD(a.until)}`;
 }
