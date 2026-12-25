@@ -1,0 +1,70 @@
+{
+ "adicionar": [
+  {
+   "a": "Primal Fear",
+   "e": "Dark Dimensions Fest 2027",
+   "g": "Metal",
+   "st": "confirmado",
+   "d": "2027-07-11",
+   "dl": "",
+   "c": "São Paulo",
+   "uf": "SP",
+   "v": "VIP Station",
+   "vt": "festival",
+   "p": "",
+   "s": "a_venda",
+   "ns": "",
+   "nl": "",
+   "tp": "Ingresso Master",
+   "n": "Power metal alemão no segundo dia do Dark Dimensions Fest, que celebra 27 anos da produtora com 20 bandas em dois dias e dois palcos.",
+   "src": "agendametal.com.br",
+   "hp": "13:00"
+  }
+ ],
+ "atualizar": [
+  {
+   "id": 220,
+   "hp": "13:00",
+   "src": "agendametal.com.br"
+  },
+  {
+   "id": 221,
+   "hp": "13:00",
+   "src": "agendametal.com.br"
+  },
+  {
+   "id": 222,
+   "hp": "13:00",
+   "src": "agendametal.com.br"
+  },
+  {
+   "id": 223,
+   "hp": "13:00",
+   "src": "agendametal.com.br"
+  },
+  {
+   "id": 25,
+   "h": "21:00",
+   "hp": "19:00",
+   "src": "events.lat"
+  },
+  {
+   "id": 26,
+   "h": "21:00",
+   "hp": "19:30",
+   "src": "events.lat"
+  },
+  {
+   "id": 27,
+   "h": "22:00",
+   "hp": "19:00",
+   "src": "events.lat"
+  },
+  {
+   "id": 29,
+   "h": "20:00",
+   "hp": "18:00",
+   "src": "events.lat"
+  }
+ ]
+}
