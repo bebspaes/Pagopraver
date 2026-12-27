@@ -1,0 +1,54 @@
+{
+ "adicionar": [
+  {
+   "a": "Clan of Xymox",
+   "e": "",
+   "g": "Rock",
+   "st": "confirmado",
+   "d": "2027-03-22",
+   "dl": "",
+   "c": "São Paulo",
+   "uf": "SP",
+   "v": "Madame Club",
+   "vt": "casa_de_show",
+   "p": "a partir de R$ 180",
+   "s": "a_venda",
+   "ns": "",
+   "nl": "",
+   "tp": "Shotgun",
+   "n": "Darkwave e rock gótico holandês em turnê latino-americana, com show único em São Paulo. Ingressos à venda na Shotgun.",
+   "src": "encontrabelavista.com.br"
+  }
+ ],
+ "atualizar": [
+  {
+   "id": 4,
+   "hp": "17:00",
+   "src": "aloalobahia.com"
+  },
+  {
+   "id": 308,
+   "s": "a_venda",
+   "tp": "101 Tickets",
+   "src": "cogumelomedia.com.br"
+  },
+  {
+   "id": 309,
+   "s": "a_venda",
+   "tp": "101 Tickets",
+   "src": "cogumelomedia.com.br"
+  },
+  {
+   "id": 310,
+   "s": "a_venda",
+   "tp": "101 Tickets",
+   "src": "cogumelomedia.com.br"
+  },
+  {
+   "id": 311,
+   "s": "a_venda",
+   "tp": "101 Tickets",
+   "src": "cogumelomedia.com.br"
+  }
+ ]
+}
