@@ -28,14 +28,14 @@ export async function loadData(env) {
   return data;
 }
 
-function page({ title, desc, path, h1, lead, crumb, body, ld }) {
+function page({ title, desc, path, h1, lead, crumb, body, ld, noindex }) {
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
+<meta name="description" content="${esc(desc)}">${noindex ? '\n<meta name="robots" content="noindex">' : ""}
 <link rel="canonical" href="${SITE}${path}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
@@ -156,7 +156,7 @@ export function artistPage(data, s) {
   return page({
     title: up.length ? `${a} no Brasil ${yr}: datas, ingressos e locais · Pago Pra Ver` : `${a} no Brasil: shows e boatos · Pago Pra Ver`,
     desc: up.length ? `${a} no Brasil: ${up.length === 1 ? "data" : up.length + " datas"} em ${cities}. Local, horário, preços, bilheteria oficial e status da venda.`.slice(0, 160) : `${a}: boatos e próximas datas no Brasil, acompanhados pelo Pago Pra Ver.`,
-    path: `/artista/${s}`, h1: `${a} no Brasil`, lead, crumb: crumbs(`<a href="/shows#artistas">Artistas</a>`), body, ld
+    path: `/artista/${s}`, h1: `${a} no Brasil`, lead, crumb: crumbs(`<a href="/shows#artistas">Artistas</a>`), body, ld, noindex: !up.length && !rum.length
   });
 }
 
@@ -182,7 +182,7 @@ export function cityPage(data, s) {
     title: `Shows internacionais em ${c}${uf ? " (" + uf + ")" : ""}: agenda ${today.slice(0, 4)}–${+today.slice(0, 4) + 1} · Pago Pra Ver`,
     desc: `Agenda de shows internacionais em ${c}: ${all.length} datas confirmadas, com local, preços, bilheteria oficial e status da venda.`,
     path: `/cidade/${s}`, h1: `Shows internacionais em ${c}`, lead: `${all.length} ${all.length === 1 ? "data confirmada" : "datas confirmadas"}${uf ? " · " + esc(uf) : ""}`,
-    crumb: crumbs(`<a href="/shows#cidades">Cidades</a>`), body, ld
+    crumb: crumbs(`<a href="/shows#cidades">Cidades</a>`), body, ld, noindex: !all.length && !rum.length
   });
 }
 
@@ -196,9 +196,9 @@ export function monthPage(data, k) {
   const byDay = {}; all.forEach(x => { (byDay[x.d] = byDay[x.d] || []).push(x); });
   const cities = {}; live.forEach(x => { if (x.c) cities[x.c] = (cities[x.c] || 0) + 1; });
   const nome = MES[m - 1];
-  const months = [...new Set(data.filter(x => x.st === "confirmado" && x.d >= today.slice(0, 7)).map(x => x.d.slice(0, 7)))].sort();
+  const months = [...new Set(data.filter(x => x.st === "confirmado" && !x.cx && x.d >= today).map(x => x.d.slice(0, 7)))].sort();
   const body = [
-    `<p>Em ${nome} de ${y} o Brasil recebe ${live.length === 1 ? "1 show internacional confirmado" : live.length + " apresentações internacionais confirmadas"}${Object.keys(cities).length ? `, em ${Object.keys(cities).length === 1 ? "1 cidade" : Object.keys(cities).length + " cidades"}` : ""}. Veja dia a dia, com local, preços e bilheteria oficial.</p>`,
+    live.length ? `<p>Em ${nome} de ${y} o Brasil recebe ${live.length === 1 ? "1 show internacional confirmado" : live.length + " apresentações internacionais confirmadas"}${Object.keys(cities).length ? `, em ${Object.keys(cities).length === 1 ? "1 cidade" : Object.keys(cities).length + " cidades"}` : ""}. Veja dia a dia, com local, preços e bilheteria oficial.</p>` : `<p>${nome[0].toUpperCase() + nome.slice(1)} de ${y} não tem show internacional confirmado no Brasil. Abaixo, o que foi cancelado ou adiado no mês.</p>`,
     Object.keys(cities).length ? `<div class="chips">${Object.entries(cities).sort((a, b) => b[1] - a[1]).map(([c, n]) => `<a href="/cidade/${slug(c)}">${esc(c)} <small>· ${n}</small></a>`).join("")}</div>` : "",
     ...Object.entries(byDay).map(([d, list]) => `<h2>${fmtDate(d)}</h2>` + list.map(x => showDetail(x, { showArtist: true, past: d < today })).join("")),
     `<h2>Outros meses</h2><div class="chips">${months.filter(x => x !== k).map(x => { const [yy, mm] = x.split("-").map(Number); return `<a href="/mes/${x}">${MES[mm - 1]} ${yy}</a>`; }).join("")}</div>`
@@ -208,7 +208,7 @@ export function monthPage(data, k) {
     title: `Shows internacionais em ${nome} de ${y} no Brasil · Pago Pra Ver`,
     desc: `Agenda de ${nome} de ${y}: ${live.length} shows internacionais confirmados no Brasil, dia a dia, com local, preços e ingressos.`,
     path: `/mes/${k}`, h1: `Shows em ${nome} de ${y}`, lead: `${live.length} ${live.length === 1 ? "data confirmada" : "datas confirmadas"} no Brasil`,
-    crumb: crumbs(`<a href="/shows#meses">Meses</a>`), body, ld
+    crumb: crumbs(`<a href="/shows#meses">Meses</a>`), body, ld, noindex: !live.length
   });
 }
 
@@ -218,7 +218,7 @@ export function hubPage(data) {
   const months = {}; live.forEach(x => { const k = x.d.slice(0, 7); months[k] = (months[k] || 0) + 1; });
   const cities = {}; live.forEach(x => { if (x.c) cities[x.c] = (cities[x.c] || 0) + 1; });
   const artists = {}; data.filter(x => !x.d || x.d >= today).forEach(x => { artists[x.a] = artists[x.a] || { n: 0, b: false }; if (x.st === "confirmado" && !x.cx) artists[x.a].n++; else if (x.st === "boato") artists[x.a].b = true; });
-  const names = Object.keys(artists).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const names = Object.keys(artists).filter(n => artists[n].n || artists[n].b).sort((a, b) => a.localeCompare(b, "pt-BR"));
   const groups = {}; names.forEach(n => { let L = slug(n)[0] || "#"; if (/\d/.test(L)) L = "#"; (groups[L] = groups[L] || []).push(n); });
   const body = [
     `<p>O Pago Pra Ver acompanha os shows internacionais anunciados no Brasil: hoje são ${live.length} datas confirmadas de ${new Set(live.map(x => x.a)).size} artistas. Escolha um mês, uma cidade ou um artista.</p>`,
@@ -238,9 +238,9 @@ export function hubPage(data) {
 export function sitemap(data) {
   const today = todayBR();
   const urls = ["/", "/shows", "/guias/", "/sobre", "/contato", "/privacidade.html", ...Object.values(GUIAS).map(g => `/guias/${g}.html`)];
-  [...new Set(data.filter(x => !x.d || x.d >= today).map(x => slug(x.a)))].forEach(s => urls.push(`/artista/${s}`));
-  [...new Set(data.filter(x => x.d >= today && x.c && x.st === "confirmado").map(x => slug(x.c)))].forEach(s => urls.push(`/cidade/${s}`));
-  [...new Set(data.filter(x => x.st === "confirmado" && x.d && x.d >= today.slice(0, 7)).map(x => x.d.slice(0, 7)))].forEach(k => urls.push(`/mes/${k}`));
+  [...new Set(data.filter(x => (x.st === "confirmado" && !x.cx && x.d >= today) || (x.st === "boato" && (!x.d || x.d >= today))).map(x => slug(x.a)))].forEach(s => urls.push(`/artista/${s}`));
+  [...new Set(data.filter(x => x.d >= today && x.c && x.st === "confirmado" && !x.cx).map(x => slug(x.c)))].forEach(s => urls.push(`/cidade/${s}`));
+  [...new Set(data.filter(x => x.st === "confirmado" && !x.cx && x.d && x.d >= today).map(x => x.d.slice(0, 7)))].forEach(k => urls.push(`/mes/${k}`));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>`;
 }
 
