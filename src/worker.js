@@ -1,3 +1,4 @@
+import { handlePages } from "./pages.js";
 // Servidor do Pago Pra Ver na Cloudflare.
 // - Serve o site (pasta public/) e responde às rotas /api/*.
 // - Guarda os aparelhos que ativaram notificações (Durable Object com SQLite).
@@ -501,7 +502,10 @@ export default {
         target: { namespace: "android_app", package_name: env.TWA_PACKAGE || "br.com.pagopravershows.twa", sha256_cert_fingerprints: fps } }] : [];
       return new Response(JSON.stringify(body), { headers: { "content-type": "application/json", "cache-control": "public, max-age=300" } });
     }
-    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    if (!url.pathname.startsWith("/api/")) {
+      const pg = await handlePages(url, env).catch(e => { console.log("pages", String(e)); return null; });
+      return pg || env.ASSETS.fetch(request);
+    }
     const st = store(env);
     try {
       if (url.pathname === "/api/stats") {

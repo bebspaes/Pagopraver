@@ -191,6 +191,10 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
     <div class="hrow" id="guide-row"></div>
   </div>
   <div class="sec">
+    <div class="sec-h"><h2>Explorar a agenda</h2><a class="link" href="/shows">Tudo <svg><use href="#i-chev"/></svg></a></div>
+    <p class="explore"><a href="/shows#meses">Por mês</a><a href="/shows#cidades">Por cidade</a><a href="/shows#artistas">Artistas de A a Z</a></p>
+  </div>
+  <div class="sec">
     <div class="sec-h"><h2>Boatos quentes</h2><a class="link" href="#boatos">Todos <svg><use href="#i-chev"/></svg></a></div>
     <div class="hot" id="hot-list"></div>
   </div>
@@ -370,6 +374,7 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
     </div>
   </div>
   <p class="note">Agenda e boatos de 28 de dezembro de 2026. O Pago Pra Ver não vende ingressos: indica a bilheteria oficial de cada show. Alguns links são de afiliado e podem gerar comissão, sem custo extra para você. <a href="privacidade.html">Política de Privacidade</a></p>
+  <p class="note sitelinks"><a href="/shows">Todos os shows</a> · <a href="/guias/">Guias</a> · <a href="/sobre">Sobre</a> · <a href="/contato">Contato</a></p>
 </section>
 </main>
 
@@ -510,6 +515,10 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 <style>
 .guide-link{display:flex;align-items:center;gap:12px;margin-top:14px;background:rgba(127,127,127,.16);background:color-mix(in srgb,var(--y) 25%,var(--card));border-radius:16px;padding:14px 16px;text-decoration:none}
 .guide-link span{flex:1;display:grid}
+.explore{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.explore a{background:var(--card);border-radius:999px;padding:9px 14px;font-weight:700;text-decoration:none;color:inherit}
+.sitelinks{text-align:center;font-size:.85rem;margin:4px 0 0}
+.sitelinks a{color:inherit;margin:0 6px}
 .guide-link b{font-weight:800}
 .guide-link small{color:var(--mut);font-size:.85rem}
 .guide-link svg{width:20px;height:20px}
@@ -959,7 +968,8 @@ function openShow(id) {
     ${x.cx === "cancelado" ? "" : `<div class="going"><button class="btn btn-o" data-going="${x.id}" aria-pressed="${S.going.includes(x.id)}">${S.going.includes(x.id) ? "✓ Eu vou" : "Eu vou"}</button><small id="going-n" data-n="${x.id}"></small></div>`}
     ${x.n ? `<p class="dt-note">${esc(x.n)}</p>` : ""}
     ${officialBlock(md)}
-    ${GUIAS[x.v] ? `<a class="guide-link" href="/guias/${GUIAS[x.v]}.html"><span><b>Guia do ${esc(x.v)}</b><small>Como chegar, voltar e onde ficar</small></span><svg><use href="#i-chev"/></svg></a>` : ""}
+    <a class="guide-link" href="/artista/${artSlug(x.a)}"><span><b>Tudo sobre ${esc(x.a)} no Brasil</b><small>Todas as datas, preços e boatos</small></span><svg><use href="#i-chev"/></svg></a>
+    ${GUIAS[x.v] ? `<a class="guide-link" href="/guias/${GUIAS[x.v]}.html"><span><b>Guia: ${esc(x.v)}</b><small>Como chegar, voltar e onde ficar</small></span><svg><use href="#i-chev"/></svg></a>` : ""}
     <div class="acts">
       <a class="btn ${x.s === "esgotado" && !x.cx ? "btn-o" : "btn-y"} wide" href="${esc(buy)}" target="_blank" rel="noopener">${x.cx === "cancelado" ? "Pedir reembolso" : x.cx || x.s === "esgotado" ? "Ver na bilheteria" : buyOfficial ? "Comprar ingresso" : "Onde comprar"}${x.tp ? " · " + esc(x.tp) : ""}</a>
       <button class="btn btn-k" data-fol="${esc(x.a)}">${fol ? "Seguindo" : "Seguir artista"}</button>
@@ -1380,8 +1390,9 @@ function ticketUrl(x) {
 }
 
 /* Guias de locais */
-const GUIAS = {"Autódromo de Interlagos": "autodromo-de-interlagos", "Nubank Parque": "nubank-parque", "Arena da Baixada": "arena-da-baixada", "Memorial da América Latina": "memorial-da-america-latina", "MorumBIS": "morumbis", "Qualistage": "qualistage"};
-const GUIA_CIDADE = {"Autódromo de Interlagos": "São Paulo", "Nubank Parque": "São Paulo", "Arena da Baixada": "Curitiba", "Memorial da América Latina": "São Paulo", "MorumBIS": "São Paulo", "Qualistage": "Rio de Janeiro"};
+const artSlug = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " e ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const GUIAS = {"Autódromo de Interlagos": "autodromo-de-interlagos", "Nubank Parque": "nubank-parque", "Arena da Baixada": "arena-da-baixada", "Memorial da América Latina": "memorial-da-america-latina", "MorumBIS": "morumbis", "Qualistage": "qualistage", "Arena MRV": "arena-mrv", "Mercado Livre Arena Pacaembu": "mercado-livre-arena-pacaembu", "Maracanã": "maracana", "Estádio Nilton Santos": "estadio-nilton-santos"};
+const GUIA_CIDADE = {"Autódromo de Interlagos": "São Paulo", "Nubank Parque": "São Paulo", "Arena da Baixada": "Curitiba", "Memorial da América Latina": "São Paulo", "MorumBIS": "São Paulo", "Qualistage": "Rio de Janeiro", "Arena MRV": "Belo Horizonte", "Mercado Livre Arena Pacaembu": "São Paulo", "Maracanã": "Rio de Janeiro", "Estádio Nilton Santos": "Rio de Janeiro"};
 function renderGuides() {
   const c = S.city;
   const vs = Object.keys(GUIAS).sort((a, b) => (GUIA_CIDADE[b] === c) - (GUIA_CIDADE[a] === c));
