@@ -98,7 +98,9 @@ ${past ? "" : `<div class="acts">${acts}</div>`}
 function eventLD(x) {
   const start = x.d + (okT(x.h) ? `T${x.h}:00-03:00` : "");
   const ev = {
-    "@type": "MusicEvent", name: x.e ? `${x.a} · ${x.e}` : `${x.a} no Brasil`, startDate: start,
+    "@type": "MusicEvent", name: x.e ? `${x.a} · ${x.e}` : `${x.a} no Brasil`, startDate: start, endDate: x.d,
+    description: `${x.a}${x.c ? ` em ${x.c}${x.uf ? "/" + x.uf : ""}` : " no Brasil"}, ${fmtDate(x.d)}${x.v ? `, no ${x.v}` : ""}${x.e ? ` (${x.e})` : ""}. Data, local e venda acompanhados pelo Pago Pra Ver.`,
+    image: `${SITE}/icons/icon-512.png`,
     eventStatus: x.cx === "cancelado" ? "https://schema.org/EventCancelled" : x.cx === "adiado" ? "https://schema.org/EventPostponed" : "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     location: { "@type": "Place", name: x.v, address: { "@type": "PostalAddress", addressLocality: x.c, addressRegion: x.uf, addressCountry: "BR" } },
