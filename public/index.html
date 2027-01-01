@@ -143,6 +143,10 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 .ticket .stub{position:absolute;right:0;top:0;bottom:0;width:92px;border-left:2px dashed rgba(127,127,127,.45);border-left:2px dashed color-mix(in srgb,var(--bg) 30%,transparent);display:grid;place-items:center;text-align:center;font-size:.72rem;font-weight:800;padding:8px}
 .ticket .stub b{display:block;font-size:1.6rem;font-stretch:118%;font-weight:900;color:var(--y);line-height:1}
 .hrow{display:grid;grid-auto-flow:column;grid-auto-columns:158px;gap:12px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.big-row{grid-auto-columns:196px}
+.big-row .mini .art{aspect-ratio:4/5}
+.big-row .mini b{font-size:1.05rem}
+.big-row .mini .where{color:var(--mut);font-size:.8rem;margin-top:-6px}
 .hrow::-webkit-scrollbar{display:none}
 .mini{scroll-snap-align:start;text-align:left;display:grid;gap:8px}
 .mini .art{aspect-ratio:1;border-radius:16px;overflow:hidden;display:block}
@@ -172,6 +176,11 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 <section class="view" id="v-inicio" aria-label="Início">
   <h1 class="hello">Quem vem pro Brasil</h1>
   <p class="sub" id="hello-sub">Shows internacionais, pré-vendas e boatos num lugar só.</p>
+  <div class="sec">
+    <div class="sec-h"><h2>Grandes nomes no Brasil</h2><a class="link" href="#agenda">Agenda <svg><use href="#i-chev"/></svg></a></div>
+    <div class="hrow big-row" id="big-row" aria-roledescription="carrossel" aria-label="Grandes nomes e festivais"></div>
+    <div class="dots" id="big-dots" aria-hidden="true"></div>
+  </div>
   <div class="sec">
     <div class="sec-h"><h2>Vendas abrindo</h2></div>
     <div class="sale-rail" id="sale-rail" aria-roledescription="carrossel"></div>
@@ -633,10 +642,26 @@ function sales() {
   return shows.filter(x => !x.cx && x.s === "em_breve" && x.ns).sort((a,b) => a.ns.localeCompare(b.ns))
     .filter((x, i, arr) => arr.findIndex(y => y.a === x.a && y.ns === x.ns) === i);
 }
+/* Grandes nomes: lista curada editável de artistas consagrados (estádio/festival)
+   + todo show confirmado em estádio. Só entra show futuro confirmado da agenda;
+   um card por artista (a data mais próxima), ordem embaralhada a cada abertura. */
+const BIG_NAMES = ["AC/DC","Alanis Morissette","Alice in Chains","Amon Amarth","Andrea Bocelli","Arch Enemy","Arctic Monkeys","Armin van Buuren","Avenged Sevenfold","Bad Bunny","Beyoncé","Billie Eilish","Blink-182","Bon Jovi","Bring Me The Horizon","Bruno Mars","Cage The Elephant","Charli XCX","Children of Bodom","Coldplay","David Guetta","David Gilmour","Deep Purple","Depeche Mode","Dua Lipa","Ed Sheeran","Emperor","Eric Clapton","Faith No More","Foo Fighters","Green Day","Guns N' Roses","Hammerfall","Harry Styles","Imagine Dragons","Iron Maiden","Jack Johnson","James Blake","Judas Priest","Justice","Karol G","Katy Perry","King Diamond","Kiss","Lady Gaga","Lana Del Rey","Laura Pausini","Linkin Park","Madonna","Marilyn Manson","Maroon 5","Megadeth","Metallica","Muse","Olivia Rodrigo","Ozzy Osbourne","Paul McCartney","Pearl Jam","Pixies","Queens of the Stone Age","Radiohead","Red Hot Chili Peppers","Roger Waters","Rush","Santana","Scorpions","Shakira","Slash","Slipknot","Sting","System of a Down","Taylor Swift","The Chainsmokers","The Cure","The Killers","The Neighbourhood","The Prodigy","The Rolling Stones","The Strokes","The Weeknd","Tom Morello","Travis Scott","Twenty One Pilots","U2","Wu-Tang Clan"];
+function bigNames() {
+  const big = new Set(BIG_NAMES.map(norm));
+  const seen = new Set();
+  const list = shows.filter(x => x.cx !== "cancelado" && (x.vt === "estadio" || big.has(norm(x.a))))
+    .filter(x => !seen.has(norm(x.a)) && seen.add(norm(x.a)));
+  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  return list.slice(0, 16);
+}
 function renderHome() {
   const c = S.city;
   $("#city-lbl").textContent = c || "Todas";
   $("#hello-sub").textContent = c ? `Shows internacionais, pré-vendas e boatos, com destaque para ${c}.` : "Shows internacionais, pré-vendas e boatos num lugar só.";
+  $("#big-row").innerHTML = bigNames().map(x => {
+    const d = pd(x.d);
+    return `<button class="mini" data-show="${x.id}"><span class="art">${art(x.a, x.g, 360, 450)}</span><b>${esc(x.a)}</b><small>${d.getDate()} ${MES[d.getMonth()]} · ${esc(x.c)}</small><span class="where">${esc(x.vt === "festival" ? (x.e || x.v) : x.v)}</span></button>`;
+  }).join("");
   $("#sale-rail").innerHTML = sales().map(x => {
     const d = new Date(x.ns + ":00-03:00");
     return `<button class="ticket" data-show="${x.id}"><span class="k">${esc(x.nl || "Abertura de venda")}</span><h3>${esc(x.a)}</h3><span class="w">${esc(where(x))}</span>
@@ -1349,6 +1374,7 @@ function carousel(el, dotsEl, every) {
   setInterval(next, reduce ? every + 1500 : every);
   setTimeout(dots, 300);
 }
+carousel($("#big-row"), $("#big-dots"), 2200);
 carousel($("#sale-rail"), $("#sale-dots"), 2500);
 carousel($("#near-row"), $("#near-dots"), 1750);
 
