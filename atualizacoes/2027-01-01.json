@@ -1,0 +1,20 @@
+{
+ "adicionar": [
+  {"a":"Sagi Kariv","e":"Festival de Verão do Rio 2027 — RARØ","g":"Eletrônica","st":"confirmado","d":"2027-01-01","dl":"","c":"Rio de Janeiro","uf":"RJ","v":"Museu do Amanhã","vt":"festival","p":"","s":"a_venda","ns":"","nl":"","tp":"Q2 Ingressos","n":"DJ israelense no palco RARØ do Festival de Verão do Rio, no Museu do Amanhã, festa das 19h às 7h com ingresso único para RARØ e I Hate Party.","src":"melevaproshow.com.br","hp":"19:00"},
+  {"a":"Ben Bakson","e":"Festival de Verão do Rio 2027 — RARØ","g":"Eletrônica","st":"confirmado","d":"2027-01-01","dl":"","c":"Rio de Janeiro","uf":"RJ","v":"Museu do Amanhã","vt":"festival","p":"","s":"a_venda","ns":"","nl":"","tp":"Q2 Ingressos","n":"DJ alemão no palco RARØ do Festival de Verão do Rio, no Museu do Amanhã, festa das 19h às 7h com ingresso único para RARØ e I Hate Party.","src":"melevaproshow.com.br","hp":"19:00"},
+  {"a":"Horse Meat Disco","e":"Festival de Verão do Rio 2027 — House Break","g":"Eletrônica","st":"confirmado","d":"2027-01-03","dl":"","c":"Rio de Janeiro","uf":"RJ","v":"Museu do Amanhã","vt":"festival","p":"","s":"a_venda","ns":"","nl":"","tp":"Q2 Ingressos","n":"Coletivo londrino no palco House Break do encerramento do Festival de Verão do Rio, no Museu do Amanhã, programação das 16h às 2h.","src":"melevaproshow.com.br","hp":"16:00"}
+ ],
+ "atualizar": [
+  {"id":506,"hp":"22:00","src":"greenvalleybr.com"},
+  {"id":507,"hp":"22:00","src":"greenvalleybr.com"},
+  {"id":508,"hp":"22:00","src":"greenvalleybr.com"},
+  {"id":509,"hp":"22:00","src":"greenvalleybr.com"},
+  {"id":510,"hp":"22:00","src":"greenvalleybr.com"},
+  {"id":511,"hp":"22:00","src":"greenvalleybr.com"},
+  {"id":512,"hp":"22:00","src":"greenvalleybr.com"},
+  {"id":513,"hp":"22:00","src":"greenvalleybr.com"},
+  {"id":514,"hp":"22:00","src":"greenvalleybr.com"},
+  {"id":91,"n":"O prefeito do Rio disse em 30/12/2026 que a atração do megashow gratuito de maio de 2027 em Copacabana já está definida e será uma diva, sem revelar o nome. Dua Lipa segue cotada, com negociação avançada segundo a imprensa britânica, mas sem confirmação oficial; anúncio esperado perto de fevereiro de 2027.","src":"portalpopline.com.br"},
+  {"id":92,"n":"O prefeito do Rio disse em 30/12/2026 que a atração do megashow gratuito de maio de 2027 em Copacabana já está definida e será uma diva, sem revelar o nome. Katy Perry segue entre as cotadas, mas sem confirmação oficial; anúncio esperado perto de fevereiro de 2027.","src":"portalpopline.com.br"}
+ ]
+}
