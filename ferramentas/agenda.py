@@ -53,7 +53,7 @@ LOCAL = {"estadio", "arena", "casa_de_show", "festival", "outro"}
 TERMOMETRO = {"quente", "morno", "frio"}
 OPCIONAIS = {"t", "u", "cx", "od", "h", "hp"}
 CANCEL = {"cancelado", "adiado"}
-GENEROS = {"Rock", "Metal", "Pop", "Latino", "Eletrônica", "Hip hop", "R&B/Soul", "Indie", "Folk", "K-pop", "Variados"}
+GENEROS = {"Rock", "Metal", "Pop", "Latino", "Eletrônica", "Hip hop", "R&B/Soul", "Indie", "Folk", "K-pop", "Clássico", "Jazz/World", "Reggae", "Variados"}
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
          "setembro", "outubro", "novembro", "dezembro"]
 
