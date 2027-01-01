@@ -1,4 +1,4 @@
-// Páginas de artista, cidade e mês, geradas a partir da agenda (DATA do index.html).
+// Páginas de artista, cidade, gênero e mês, geradas a partir da agenda (DATA do index.html).
 // Servem para o Google encontrar e ler o conteúdo do site; o app continua sendo o index.html.
 const CSS = "\n:root{color-scheme:light dark;--bg:#f3f3f0;--card:#fff;--card2:#ececE7;--ink:#121212;--mut:#5d5d63;--line:#e2e2dc;--y:#ffd60a;--blue:#1f5fff}\n@media (prefers-color-scheme:dark){:root{--bg:#0e0e10;--card:#19191d;--card2:#232328;--ink:#f4f4f1;--mut:#a5a5ad;--line:#2c2c33;--blue:#7aa2ff}}\n*{box-sizing:border-box;min-width:0}\nbody{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 \"Archivo\",system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}\nh1,h2,h3{font-stretch:118%;font-weight:900;line-height:1.08;margin:0}\na{color:inherit}\n.top{background:var(--y);color:#121212;padding:12px 16px;display:flex;align-items:center;gap:10px}\n.top a{font-weight:800;text-decoration:none;display:flex;align-items:center;gap:8px}\n.top svg{width:52px;height:30px;padding:2px 4px;border-radius:9px;background:#121212}\n.hero{background:#121212;color:#f4f4f1;padding:28px 16px 30px}\n.hero .in,main{max-width:760px;margin:0 auto}\n.crumb{font-size:.85rem;opacity:.75;margin:0 0 10px}\n.crumb a{color:var(--y)}\n.hero h1{font-size:clamp(1.8rem,6vw,2.6rem)}\n.hero p.lead{margin:12px 0 0;opacity:.88}\nmain{padding:20px 16px 48px}\n.facts{background:var(--card);border-radius:18px;margin:0 0 22px}\n.fact{display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}\n.fact:first-child{border-top:0}\n.fact span{color:var(--mut);font-size:.88rem;width:clamp(96px,30%,150px);flex:none;font-weight:600}\n.fact b{font-weight:700}\nh2{font-size:1.35rem;margin:28px 0 8px}\np{margin:0 0 12px}\n.stay{display:grid;gap:8px;margin-top:12px}\n.stay a{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border-radius:14px;padding:14px 16px;text-decoration:none;font-weight:800;min-height:52px}\n.stay a span{color:var(--blue);font-size:.9rem}\n.note{color:var(--mut);font-size:.82rem}\n.shows{display:grid;gap:8px;margin-top:10px}\n.show{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:10px 12px;text-decoration:none}\n.show .d{flex:none;width:52px;height:54px;border-radius:12px;background:var(--card2);display:grid;place-content:center;text-align:center;line-height:1}\n.show .d b{font-size:1.3rem;font-stretch:118%;font-weight:900}\n.show .d small{font-size:.66rem;font-weight:800;text-transform:uppercase;color:var(--mut);margin-top:3px}\n.show b.a{font-weight:800}\n.show small.e{display:block;color:var(--mut);font-size:.84rem}\n.cta{display:inline-flex;align-items:center;justify-content:center;background:var(--y);color:#121212;font-weight:800;border-radius:14px;padding:12px 18px;min-height:48px;text-decoration:none;margin-top:14px}\n.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}\n.card{display:block;background:var(--card);border-radius:18px;padding:18px;text-decoration:none}\n.card h2{font-size:1.2rem;margin:0 0 6px}\n.card p{color:var(--mut);margin:0;font-size:.95rem}\n.card .c{display:inline-block;background:var(--y);color:#121212;font-weight:800;font-size:.75rem;border-radius:999px;padding:3px 10px;margin-bottom:10px}\nfooter{color:var(--mut);font-size:.82rem;text-align:center;padding:24px 16px 40px}\n\n.det{background:var(--card);border-radius:16px;padding:14px 16px;margin:0 0 10px}\n.det h3{font-size:1.08rem;margin:0 0 4px}\n.det .when{font-weight:800}\n.det .meta{color:var(--mut);font-size:.9rem;margin:2px 0 0}\n.det .n{margin:8px 0 0;font-size:.95rem}\n.det .src{color:var(--mut);font-size:.78rem;margin:6px 0 0}\n.det .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}\n.det .acts a{font-size:.86rem;font-weight:800;text-decoration:none;background:var(--card2);border-radius:999px;padding:7px 12px}\n.det .acts a.y{background:var(--y);color:#121212}\n.tag{display:inline-block;font-size:.72rem;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:2px;background:var(--card2)}\n.tag.ok{background:#00a651;color:#fff}.tag.no{background:#e5484d;color:#fff}.tag.wait{background:var(--y);color:#121212}\n.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}\n.chips a{background:var(--card);border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:700;font-size:.92rem}\n.chips a small{color:var(--mut);font-weight:600}\n.az h3{font-size:1rem;margin:18px 0 6px;color:var(--mut)}\n.faq h3{font-size:1.02rem;margin:16px 0 4px}\n.past{opacity:.7}\n";
 const HEADER = "<header class=\"top\"><a href=\"/\"><svg viewBox=\"-8 -14 236 138\" aria-hidden=\"true\"><g transform=\"rotate(-9 110 55)\"><rect x=\"4\" y=\"10\" width=\"212\" height=\"90\" rx=\"16\" fill=\"#ffd60a\"/><circle cx=\"168\" cy=\"10\" r=\"9\" fill=\"#121212\"/><circle cx=\"168\" cy=\"100\" r=\"9\" fill=\"#121212\"/><line x1=\"168\" y1=\"24\" x2=\"168\" y2=\"86\" stroke=\"#141414\" stroke-width=\"3\" stroke-dasharray=\"1 8\" stroke-linecap=\"round\"/><path d=\"M28 55 Q76 18 124 55 Q76 92 28 55 Z\" fill=\"#fff\" stroke=\"#141414\" stroke-width=\"5\" stroke-linejoin=\"round\"/><circle cx=\"76\" cy=\"55\" r=\"19\" fill=\"#00a651\"/><circle cx=\"76\" cy=\"55\" r=\"9.5\" fill=\"#141414\"/><circle cx=\"82\" cy=\"48\" r=\"3.4\" fill=\"#fff\"/><g stroke=\"#141414\" stroke-width=\"5\" stroke-linecap=\"round\"><line x1=\"186\" y1=\"38\" x2=\"186\" y2=\"72\"/><line x1=\"196\" y1=\"38\" x2=\"196\" y2=\"72\"/><line x1=\"206\" y1=\"38\" x2=\"206\" y2=\"72\"/></g></g></svg>Pago Pra Ver</a></header>";
@@ -82,6 +82,7 @@ function showDetail(x, { showArtist = false, past = false } = {}) {
     showArtist ? `<a href="/artista/${slug(x.a)}">Mais de ${esc(x.a)}</a>` : "",
     GUIAS[x.v] ? `<a href="/guias/${GUIAS[x.v]}.html">Guia: ${esc(x.v)}</a>` : "",
     x.c ? `<a href="/cidade/${slug(x.c)}">Shows em ${esc(x.c)}</a>` : "",
+    x.g ? `<a href="/genero/${slug(x.g)}">Shows de ${esc(x.g)}</a>` : "",
     !showArtist && x.st !== "boato" && !x.cx ? `<a href="https://www.setlist.fm/search?query=${encodeURIComponent(x.a)}" rel="nofollow noopener" target="_blank">Provável setlist</a>` : ""
   ].filter(Boolean).join("");
   return `<article class="det${past ? " past" : ""}">
@@ -188,6 +189,32 @@ export function cityPage(data, s) {
   });
 }
 
+
+export function genrePage(data, s) {
+  const today = todayBR();
+  const all = data.filter(x => x.g && slug(x.g) === s && x.d >= today && x.st === "confirmado" && !x.cx).sort((a, b) => a.d.localeCompare(b.d) || a.a.localeCompare(b.a));
+  const any = data.find(x => x.g && slug(x.g) === s);
+  if (!any) return null;
+  const g = any.g;
+  const rum = data.filter(x => x.g && slug(x.g) === s && x.st === "boato" && (!x.d || x.d >= today));
+  const cities = {}; all.forEach(x => { if (x.c) cities[x.c] = (cities[x.c] || 0) + 1; });
+  const byMonth = {}; all.forEach(x => { const k = x.d.slice(0, 7); (byMonth[k] = byMonth[k] || []).push(x); });
+  const nArt = new Set(all.map(x => x.a)).size;
+  const body = [
+    `<p>${all.length ? `O Brasil tem ${all.length === 1 ? "1 show internacional confirmado" : all.length + " apresentações internacionais confirmadas"} de ${esc(g)}, de ${nArt === 1 ? "1 artista" : nArt + " artistas"}. A lista abaixo é atualizada todos os dias, com data, cidade, local, preços e situação da venda.` : `Nenhum show internacional confirmado de ${esc(g)} no Brasil no momento.`}</p>`,
+    Object.keys(cities).length ? `<h2>Cidades com shows de ${esc(g)}</h2><div class="chips">${Object.entries(cities).sort((a, b) => b[1] - a[1]).map(([c, n]) => `<a href="/cidade/${slug(c)}">${esc(c)} <small>· ${n}</small></a>`).join("")}</div>` : "",
+    ...Object.entries(byMonth).map(([k, list]) => { const [y, m] = k.split("-").map(Number); return `<h2>${MES[m - 1][0].toUpperCase() + MES[m - 1].slice(1)} de ${y}</h2>` + list.map(x => showDetail(x, { showArtist: true })).join(""); }),
+    rum.length ? `<h2>Boatos de ${esc(g)}</h2>${rum.map(x => showDetail(x, { showArtist: true })).join("")}` : ""
+  ].join("\n");
+  const ld = { "@context": "https://schema.org", "@graph": [{ "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Shows", item: SITE + "/shows" }, { "@type": "ListItem", position: 2, name: g, item: `${SITE}/genero/${s}` }] }, ...all.slice(0, 30).map(eventLD)] };
+  return page({
+    title: `Shows de ${g} no Brasil: agenda ${today.slice(0, 4)}–${+today.slice(0, 4) + 1} · Pago Pra Ver`,
+    desc: `Agenda de shows internacionais de ${g} no Brasil: ${all.length} datas confirmadas, com cidade, local, preços, bilheteria oficial e status da venda.`,
+    path: `/genero/${s}`, h1: `Shows de ${g} no Brasil`, lead: `${all.length} ${all.length === 1 ? "data confirmada" : "datas confirmadas"}`,
+    crumb: crumbs(`<a href="/shows#generos">Gêneros</a>`), body, ld, noindex: !all.length && !rum.length
+  });
+}
+
 export function monthPage(data, k) {
   if (!/^\d{4}-\d{2}$/.test(k)) return null;
   const [y, m] = k.split("-").map(Number); if (m < 1 || m > 12) return null;
@@ -219,19 +246,21 @@ export function hubPage(data) {
   const live = data.filter(x => x.st === "confirmado" && !x.cx && x.d >= today);
   const months = {}; live.forEach(x => { const k = x.d.slice(0, 7); months[k] = (months[k] || 0) + 1; });
   const cities = {}; live.forEach(x => { if (x.c) cities[x.c] = (cities[x.c] || 0) + 1; });
+  const genres = {}; live.forEach(x => { if (x.g) genres[x.g] = (genres[x.g] || 0) + 1; });
   const artists = {}; data.filter(x => !x.d || x.d >= today).forEach(x => { artists[x.a] = artists[x.a] || { n: 0, b: false }; if (x.st === "confirmado" && !x.cx) artists[x.a].n++; else if (x.st === "boato") artists[x.a].b = true; });
   const names = Object.keys(artists).filter(n => artists[n].n || artists[n].b).sort((a, b) => a.localeCompare(b, "pt-BR"));
   const groups = {}; names.forEach(n => { let L = slug(n)[0] || "#"; if (/\d/.test(L)) L = "#"; (groups[L] = groups[L] || []).push(n); });
   const body = [
-    `<p>O Pago Pra Ver acompanha os shows internacionais anunciados no Brasil: hoje são ${live.length} datas confirmadas de ${new Set(live.map(x => x.a)).size} artistas. Escolha um mês, uma cidade ou um artista.</p>`,
+    `<p>O Pago Pra Ver acompanha os shows internacionais anunciados no Brasil: hoje são ${live.length} datas confirmadas de ${new Set(live.map(x => x.a)).size} artistas. Escolha um mês, uma cidade, um gênero ou um artista.</p>`,
     `<h2 id="meses">Por mês</h2><div class="chips">${Object.entries(months).sort().map(([k, n]) => { const [y, m] = k.split("-").map(Number); return `<a href="/mes/${k}">${MES[m - 1]} ${y} <small>· ${n}</small></a>`; }).join("")}</div>`,
     `<h2 id="cidades">Por cidade</h2><div class="chips">${Object.entries(cities).sort((a, b) => b[1] - a[1]).map(([c, n]) => `<a href="/cidade/${slug(c)}">${esc(c)} <small>· ${n}</small></a>`).join("")}</div>`,
+    `<h2 id="generos">Por gênero</h2><div class="chips">${Object.entries(genres).sort((a, b) => b[1] - a[1]).map(([g, n]) => `<a href="/genero/${slug(g)}">${esc(g)} <small>· ${n}</small></a>`).join("")}</div>`,
     `<h2 id="artistas">Artistas de A a Z</h2><div class="az">${Object.entries(groups).sort().map(([L, list]) => `<h3>${L.toUpperCase()}</h3><div class="chips">${list.map(n => `<a href="/artista/${slug(n)}">${esc(n)}${artists[n].n ? ` <small>· ${artists[n].n}</small>` : artists[n].b ? ` <small>· boato</small>` : ""}</a>`).join("")}</div>`).join("")}</div>`,
     `<h2>Guias dos locais</h2><p>Como chegar, voltar e onde ficar nos principais estádios e casas de show: <a href="/guias/">ver todos os guias</a>.</p>`
   ].join("\n");
   return page({
-    title: `Shows internacionais no Brasil: agenda por mês, cidade e artista · Pago Pra Ver`,
-    desc: `${live.length} shows internacionais confirmados no Brasil. Agenda por mês, por cidade e por artista, com ingressos e status da venda.`,
+    title: `Shows internacionais no Brasil: agenda por mês, cidade, gênero e artista · Pago Pra Ver`,
+    desc: `${live.length} shows internacionais confirmados no Brasil. Agenda por mês, por cidade, por gênero e por artista, com ingressos e status da venda.`,
     path: "/shows", h1: "Shows internacionais no Brasil", lead: `${live.length} datas confirmadas · atualizado todos os dias`,
     crumb: `<a href="/">Início</a> › Shows`, body
   });
@@ -243,6 +272,7 @@ export function sitemap(data) {
   [...new Set(data.filter(x => (x.st === "confirmado" && !x.cx && x.d >= today) || (x.st === "boato" && (!x.d || x.d >= today))).map(x => slug(x.a)))].forEach(s => urls.push(`/artista/${s}`));
   [...new Set(data.filter(x => x.d >= today && x.c && x.st === "confirmado" && !x.cx).map(x => slug(x.c)))].forEach(s => urls.push(`/cidade/${s}`));
   [...new Set(data.filter(x => x.st === "confirmado" && !x.cx && x.d && x.d >= today).map(x => x.d.slice(0, 7)))].forEach(k => urls.push(`/mes/${k}`));
+  [...new Set(data.filter(x => x.d >= today && x.g && x.st === "confirmado" && !x.cx).map(x => slug(x.g)))].forEach(s => urls.push(`/genero/${s}`));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>`;
 }
 
@@ -258,6 +288,7 @@ export async function handlePages(url, env) {
   let m;
   if ((m = p.match(/^\/artista\/([a-z0-9-]+)$/))) { const h = artistPage(await loadData(env), m[1]); return h ? html(h) : html(notFound(), 404); }
   if ((m = p.match(/^\/cidade\/([a-z0-9-]+)$/))) { const h = cityPage(await loadData(env), m[1]); return h ? html(h) : html(notFound(), 404); }
+  if ((m = p.match(/^\/genero\/([a-z0-9-]+)$/))) { const h = genrePage(await loadData(env), m[1]); return h ? html(h) : html(notFound(), 404); }
   if ((m = p.match(/^\/mes\/(\d{4}-\d{2})$/))) { const h = monthPage(await loadData(env), m[1]); return h ? html(h) : html(notFound(), 404); }
   return null;
 }

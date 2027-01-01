@@ -97,7 +97,7 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 .link svg{width:16px;height:16px}
 .hello{font-size:clamp(1.9rem,6vw,2.6rem)}
 .sub{color:var(--mut);margin:6px 0 0}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;margin:0 -16px;padding-inline:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;touch-action:pan-x pan-y;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 0 4px;margin:0 -16px;padding-inline:16px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.9rem;min-height:40px;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -128,7 +128,7 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 <main>
 <style>
 /* Início */
-.sale-rail{display:grid;grid-auto-flow:column;grid-auto-columns:min(86%,420px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.sale-rail{display:grid;grid-auto-flow:column;grid-auto-columns:min(86%,420px);gap:12px;overflow-x:auto;scroll-snap-type:x proximity;touch-action:pan-x pan-y;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
 .sale-rail::-webkit-scrollbar{display:none}
 .ticket{scroll-snap-align:start;position:relative;background:var(--ink);color:var(--bg);border-radius:var(--r);padding:18px;display:grid;gap:10px;text-align:left;width:100%}
 .ticket::before,.ticket::after{content:"";position:absolute;right:82px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
@@ -142,7 +142,8 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 .cd i{font-style:normal;font-size:.66rem;font-weight:700;opacity:.7;text-transform:uppercase}
 .ticket .stub{position:absolute;right:0;top:0;bottom:0;width:92px;border-left:2px dashed rgba(127,127,127,.45);border-left:2px dashed color-mix(in srgb,var(--bg) 30%,transparent);display:grid;place-items:center;text-align:center;font-size:.72rem;font-weight:800;padding:8px}
 .ticket .stub b{display:block;font-size:1.6rem;font-stretch:118%;font-weight:900;color:var(--y);line-height:1}
-.hrow{display:grid;grid-auto-flow:column;grid-auto-columns:158px;gap:12px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.hrow{display:grid;grid-auto-flow:column;grid-auto-columns:158px;gap:12px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scroll-snap-type:x proximity;touch-action:pan-x pan-y;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sale-rail>*,.hrow>*{touch-action:pan-x pan-y}
 .big-row{grid-auto-columns:196px}
 .big-row .mini .art{aspect-ratio:4/5}
 .big-row .mini b{font-size:1.05rem}
@@ -172,6 +173,16 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 .promo h3{font-size:1.35rem}
 .promo p{margin:0;font-weight:500}
 .promo .btn{justify-self:start}
+.gchips{display:flex;flex-wrap:wrap;gap:8px}
+.gchips a{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:700;text-decoration:none;color:inherit}
+.gchips a small{color:var(--mut);font-weight:600}
+.gstats{display:grid;gap:10px;background:var(--card);border-radius:var(--r);padding:16px}
+.gstat{display:grid;grid-template-columns:minmax(86px,130px) 1fr auto;align-items:center;gap:10px;font-size:.92rem}
+.gstat b{font-weight:800}
+.gstat .bar{height:12px;border-radius:999px;background:var(--card2);overflow:hidden}
+.gstat .bar i{display:block;height:100%;border-radius:999px}
+.gstat span{color:var(--mut);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gnote{color:var(--mut);font-size:.85rem;margin:10px 0 0}
 </style>
 <section class="view" id="v-inicio" aria-label="Início">
   <h1 class="hello">Quem vem pro Brasil</h1>
@@ -194,6 +205,10 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
     <div class="hrow" id="near-row" aria-roledescription="carrossel"></div>
     <div class="dots" id="near-dots" aria-hidden="true"></div>
   </div>
+  <div class="sec">
+    <div class="sec-h"><h2>Por gênero</h2><a class="link" href="/shows#generos">Todos <svg><use href="#i-chev"/></svg></a></div>
+    <div class="gchips" id="genre-chips"></div>
+  </div>
   <div class="sec" id="home-ad"></div>
   <div class="sec">
     <div class="sec-h"><h2>Guias para o show</h2><a class="link" href="/guias/">Todos <svg><use href="#i-chev"/></svg></a></div>
@@ -201,11 +216,16 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
   </div>
   <div class="sec">
     <div class="sec-h"><h2>Explorar a agenda</h2><a class="link" href="/shows">Tudo <svg><use href="#i-chev"/></svg></a></div>
-    <p class="explore"><a href="/shows#meses">Por mês</a><a href="/shows#cidades">Por cidade</a><a href="/shows#artistas">Artistas de A a Z</a></p>
+    <p class="explore"><a href="/shows#meses">Por mês</a><a href="/shows#cidades">Por cidade</a><a href="/shows#generos">Por gênero</a><a href="/shows#artistas">Artistas de A a Z</a></p>
   </div>
   <div class="sec">
     <div class="sec-h"><h2>Boatos quentes</h2><a class="link" href="#boatos">Todos <svg><use href="#i-chev"/></svg></a></div>
     <div class="hot" id="hot-list"></div>
+  </div>
+  <div class="sec">
+    <div class="sec-h"><h2>Gêneros que mais vêm pro Brasil</h2></div>
+    <div class="gstats" id="genre-stats"></div>
+    <p class="gnote" id="genre-note"></p>
   </div>
   <div class="promo">
     <h3>Pré-venda sem susto</h3>
@@ -220,7 +240,7 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 .sbox{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:0 14px;min-height:50px}
 .sbox svg{width:20px;height:20px;color:var(--mut);flex:none}
 .sbox input{flex:1;border:0;background:none;font-size:16px;outline:none;min-height:46px}
-.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:0 16px}
+.filters{display:flex;gap:8px;overflow-x:auto;touch-action:pan-x pan-y;overscroll-behavior-x:contain;scrollbar-width:none;margin:10px -16px 0;padding:0 16px}
 .filters::-webkit-scrollbar{display:none}
 .filters select{flex:none;appearance:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 30px 8px 14px;font-weight:700;font-size:.88rem;min-height:40px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 16px) 52%,calc(100% - 11px) 52%;background-size:5px 5px;background-repeat:no-repeat}
 .filters select.set{background-color:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -489,7 +509,7 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 .bar .hd b{display:block;font-weight:800}
 .ios-steps{font-size:.88rem;opacity:.9}
 @media (min-width:900px){.bar{left:auto;right:24px;bottom:24px;width:420px}}
-.prods{display:grid;grid-auto-flow:column;grid-auto-columns:150px;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.prods{display:grid;grid-auto-flow:column;grid-auto-columns:150px;gap:10px;overflow-x:auto;touch-action:pan-x pan-y;overscroll-behavior-x:contain;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
 .prods::-webkit-scrollbar{display:none}
 .prod{background:var(--card);border-radius:14px;padding:12px;display:grid;gap:6px;text-decoration:none}
 .prod b{font-weight:800;font-size:.92rem;line-height:1.2}
@@ -679,6 +699,23 @@ function renderHome() {
     return `<button class="mini" data-show="${x.id}"><span class="art">${art(x.a, x.g, 300, 300)}</span><b>${esc(x.a)}</b><small>${d.getDate()} ${MES[d.getMonth()]} · ${esc(x.c)}</small></button>`;
   }).join("");
   $("#hot-list").innerHTML = rumors.filter(r => r.t === "quente").concat(rumors.filter(r => r.t === "morno")).slice(0, 3).map(rumorRow).join("");
+  renderGenres();
+}
+const genreSlug = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " e ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+function genreCounts() {
+  const m = {};
+  shows.filter(x => !x.cx && x.g).forEach(x => { m[x.g] = (m[x.g] || 0) + 1; });
+  return Object.entries(m).sort((a, b) => b[1] - a[1]);
+}
+function renderGenres() {
+  const list = genreCounts(), total = list.reduce((a, [, n]) => a + n, 0), max = list.length ? list[0][1] : 1;
+  $("#genre-chips").innerHTML = list.map(([g, n]) => `<a href="/genero/${genreSlug(g)}">${esc(g)} <small>· ${n}</small></a>`).join("");
+  $("#genre-stats").innerHTML = list.map(([g, n]) => {
+    const pct = total ? Math.round(n / total * 100) : 0;
+    const col = (PAL[g] || ["#ffd60a"])[0];
+    return `<div class="gstat"><b>${esc(g)}</b><div class="bar"><i style="width:${Math.max(3, Math.round(n / max * 100))}%;background:${col}"></i></div><span>${n} · ${pct}%</span></div>`;
+  }).join("");
+  $("#genre-note").textContent = `Na agenda de hoje: ${total} shows internacionais confirmados no Brasil, contados por gênero. Atualiza junto com a agenda.`;
 }
 const rumorRow = r => `<button class="hotc" data-rumor="${r.id}"><span class="therm th-${r.t}"><svg><use href="#i-fire"/></svg></span><span class="tx"><b>${esc(r.a)}</b><small>${esc(r.e || r.c || "Brasil")} · ${esc(r.dl)}</small></span><svg><use href="#i-chev"/></svg></button>`;
 function tick() {
