@@ -665,12 +665,21 @@ const where = x => [x.v || "Local a confirmar", x.c].filter(Boolean).join(" · "
 
 /* Router */
 const VIEWS = ["inicio","agenda","boatos","votar","perfil"];
+let CUR = "", HOME_Y = 0;
 function go(v, push = true) {
   if (!VIEWS.includes(v)) v = "inicio";
+  if (push && v === "inicio" && CUR !== "inicio" && history.state && history.state.ppvTab) { history.back(); return; }
+  const from = CUR;
+  if (from === "inicio" && v !== "inicio") HOME_Y = window.scrollY;
   $$(".view").forEach(el => el.classList.toggle("on", el.id === "v-" + v));
   $$(".tabs button").forEach(b => b.dataset.go === v ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
-  if (push && location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
-  window.scrollTo(0, 0);
+  // Saindo da Início, a nova aba entra no histórico: o "voltar" do celular traz de volta à Início em vez de fechar o app
+  if (push && location.hash !== "#" + v) {
+    if (from === "inicio" && v !== "inicio") history.pushState({ ppvTab: 1 }, "", "#" + v);
+    else history.replaceState(history.state, "", "#" + v);
+  }
+  CUR = v;
+  window.scrollTo(0, v === "inicio" && from && from !== "inicio" && !push ? HOME_Y : 0);
 }
 $$(".tabs button").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
 window.addEventListener("hashchange", () => go(location.hash.slice(1), false));
