@@ -1468,6 +1468,18 @@ function carousel(el, dotsEl, every) {
   setInterval(next, reduce ? every + 1500 : every);
   setTimeout(dots, 300);
 }
+/* Arrastar a tela por cima de um cartão não pode virar toque: se o dedo andou ou a página rolou, o clique é ignorado */
+{
+  let tx = 0, ty = 0, sy = 0, moved = 0, tEnd = 0;
+  document.addEventListener("touchstart", e => { const p = e.touches[0]; tx = p.clientX; ty = p.clientY; sy = window.scrollY; moved = 0; }, {passive: true, capture: true});
+  document.addEventListener("touchmove", e => { const p = e.touches[0]; moved = Math.max(moved, Math.hypot(p.clientX - tx, p.clientY - ty)); }, {passive: true, capture: true});
+  document.addEventListener("touchend", () => { tEnd = Date.now(); if (Math.abs(window.scrollY - sy) > 4) moved = Math.max(moved, 99); }, {passive: true, capture: true});
+  document.addEventListener("click", e => {
+    if (Date.now() - tEnd > 700 || moved < 12) return;
+    if (!e.target.closest(".sale-rail, .hrow, .gcards, .hot, #agenda-list, [data-show], [data-rumor]")) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
+}
 carousel($("#big-row"), $("#big-dots"), 2200);
 carousel($("#sale-rail"), $("#sale-dots"), 2500);
 carousel($("#near-row"), $("#near-dots"), 1750);
