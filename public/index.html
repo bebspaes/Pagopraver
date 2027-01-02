@@ -176,12 +176,15 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 .gchips{display:flex;flex-wrap:wrap;gap:8px}
 .gchips a{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;font-weight:700;text-decoration:none;color:inherit}
 .gchips a small{color:var(--mut);font-weight:600}
-.gstats{display:grid;gap:10px;background:var(--card);border-radius:var(--r);padding:16px}
-.gstat{display:grid;grid-template-columns:minmax(86px,130px) 1fr auto;align-items:center;gap:10px;font-size:.92rem}
-.gstat b{font-weight:800}
-.gstat .bar{height:12px;border-radius:999px;background:var(--card2);overflow:hidden}
-.gstat .bar i{display:block;height:100%;border-radius:999px}
-.gstat span{color:var(--mut);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.gencard{position:relative;display:block;overflow:hidden;background:var(--card);border-radius:var(--r);padding:14px 14px 12px;text-decoration:none;color:inherit;min-height:96px}
+.gencard::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.gencard::after{content:"";position:absolute;right:-26px;bottom:-26px;width:86px;height:86px;border-radius:50%;background:radial-gradient(circle,var(--c1),transparent 70%);opacity:.28}
+.gencard b{display:block;font-family:var(--fd,inherit);font-size:1.12rem;font-weight:900;line-height:1.15;margin-top:4px}
+.gencard .n{display:block;font-size:1.9rem;font-weight:900;line-height:1.1;margin-top:6px;font-variant-numeric:tabular-nums}
+.gencard .n small{font-size:.8rem;font-weight:700;color:var(--mut);margin-left:4px}
+.gencard .pct{display:block;height:6px;border-radius:999px;background:var(--card2);margin-top:8px;overflow:hidden}
+.gencard .pct i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--c1),var(--c2))}
 .gnote{color:var(--mut);font-size:.85rem;margin:10px 0 0}
 </style>
 <section class="view" id="v-inicio" aria-label="Início">
@@ -207,7 +210,9 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
   </div>
   <div class="sec">
     <div class="sec-h"><h2>Por gênero</h2><a class="link" href="/shows#generos">Todos <svg><use href="#i-chev"/></svg></a></div>
+    <div class="gcards" id="genre-cards"></div>
     <div class="gchips" id="genre-chips"></div>
+    <p class="gnote" id="genre-note"></p>
   </div>
   <div class="sec" id="home-ad"></div>
   <div class="sec">
@@ -221,11 +226,6 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
   <div class="sec">
     <div class="sec-h"><h2>Boatos quentes</h2><a class="link" href="#boatos">Todos <svg><use href="#i-chev"/></svg></a></div>
     <div class="hot" id="hot-list"></div>
-  </div>
-  <div class="sec">
-    <div class="sec-h"><h2>Gêneros que mais vêm pro Brasil</h2></div>
-    <div class="gstats" id="genre-stats"></div>
-    <p class="gnote" id="genre-note"></p>
   </div>
   <div class="promo">
     <h3>Pré-venda sem susto</h3>
@@ -708,15 +708,22 @@ function genreCounts() {
   return Object.entries(m).sort((a, b) => b[1] - a[1]);
 }
 function renderGenres() {
-  const list = genreCounts(), total = list.reduce((a, [, n]) => a + n, 0), max = list.length ? list[0][1] : 1;
-  $("#genre-chips").innerHTML = list.map(([g, n]) => `<a href="/genero/${genreSlug(g)}">${esc(g)} <small>· ${n}</small></a>`).join("");
-  $("#genre-stats").innerHTML = list.map(([g, n]) => {
-    const pct = total ? Math.round(n / total * 100) : 0;
-    const col = (PAL[g] || ["#ffd60a"])[0];
-    return `<div class="gstat"><b>${esc(g)}</b><div class="bar"><i style="width:${Math.max(3, Math.round(n / max * 100))}%;background:${col}"></i></div><span>${n} · ${pct}%</span></div>`;
+  const list = genreCounts(), total = list.reduce((a, [, n]) => a + n, 0);
+  const top = list.slice(0, 6), rest = list.slice(6);
+  $("#genre-cards").innerHTML = top.map(([g, n]) => {
+    const pct = total ? Math.round(n / total * 100) : 0, [c1, c2] = PAL[g] || ["#ffd60a", "#ff6b35"];
+    return `<a class="gencard" href="/genero/${genreSlug(g)}" data-genre="${esc(g)}" style="--c1:${c1};--c2:${c2 || c1}"><b>${esc(g)}</b><span class="n">${n}<small>shows</small></span><span class="pct" aria-label="${pct}% da agenda"><i style="width:${Math.max(4, pct)}%"></i></span></a>`;
   }).join("");
-  $("#genre-note").textContent = `Na agenda de hoje: ${total} shows internacionais confirmados no Brasil, contados por gênero. Atualiza junto com a agenda.`;
+  $("#genre-chips").innerHTML = rest.map(([g, n]) => `<a href="/genero/${genreSlug(g)}" data-genre="${esc(g)}">${esc(g)} <small>· ${n}</small></a>`).join("");
+  $("#genre-note").textContent = `${total} shows internacionais confirmados no Brasil. Toque num gênero para ver a agenda dele.`;
 }
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-genre]"); if (!a) return;
+  e.preventDefault();
+  const sel = $("#f-genre"); if (![...sel.options].some(o => o.value === a.dataset.genre)) return (location.href = a.href);
+  $("#q").value = ""; ["#f-city", "#f-type", "#f-sale", "#f-mine"].forEach(s => { $(s).value = ""; });
+  sel.value = a.dataset.genre; LIMIT = 40; renderAgenda(); go("agenda"); scrollTo(0, 0);
+});
 const rumorRow = r => `<button class="hotc" data-rumor="${r.id}"><span class="therm th-${r.t}"><svg><use href="#i-fire"/></svg></span><span class="tx"><b>${esc(r.a)}</b><small>${esc(r.e || r.c || "Brasil")} · ${esc(r.dl)}</small></span><svg><use href="#i-chev"/></svg></button>`;
 function tick() {
   $$(".cd[data-at]").forEach(el => {
