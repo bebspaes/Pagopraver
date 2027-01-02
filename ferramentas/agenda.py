@@ -51,7 +51,9 @@ SITUACAO = {"confirmado", "boato"}
 VENDA = {"a_venda", "em_breve", "esgotado", "sem_venda", "desconhecido"}
 LOCAL = {"estadio", "arena", "casa_de_show", "festival", "outro"}
 TERMOMETRO = {"quente", "morno", "frio"}
-OPCIONAIS = {"t", "u", "cx", "od", "h", "hp"}
+OPCIONAIS = {"t", "u", "cx", "od", "h", "hp", "sg"}
+# Subgêneros (campo sg), obrigatórios só para shows de Rock, Metal e Indie, que no app formam o grupo Rock
+SUBGENEROS = ["Clássico e hard rock", "Heavy metal", "Thrash e extremo", "Metalcore e nu metal", "Punk e hardcore", "Alternativo e grunge", "Stoner e psicodelia", "Indie", "Pós-punk e gótico"]
 CANCEL = {"cancelado", "adiado"}
 GENEROS = {"Rock", "Metal", "Pop", "Latino", "Eletrônica", "Hip hop", "R&B/Soul", "Indie", "Folk", "K-pop", "Clássico", "Jazz/World", "Reggae", "Variados"}
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
@@ -120,6 +122,10 @@ def validar(itens):
                 erros.append(f"{rot}: boato precisa de t = quente, morno ou frio")
             if not x["dl"]:
                 erros.append(f"{rot}: boato precisa de dl (texto da data prevista)")
+        if x["g"] in ("Rock", "Metal", "Indie") and x.get("sg") not in SUBGENEROS:
+            erros.append(f"{rot}: shows de {x['g']} precisam de sg, um destes: {SUBGENEROS}")
+        if "sg" in x and x["g"] not in ("Rock", "Metal", "Indie"):
+            erros.append(f"{rot}: sg só vale para Rock, Metal e Indie")
         if "u" in x and not re.fullmatch(r"https://[^\s<>\"']+", str(x["u"])):
             erros.append(f"{rot}: u precisa ser um link https da página oficial de venda")
         for k in ("h", "hp"):
@@ -155,7 +161,7 @@ def novo_item(base, proximo_id):
     x["id"] = proximo_id
     if x.get("st") == "confirmado":
         x.pop("t", None)
-    return {k: x[k] for k in CAMPOS + [o for o in ("t", "u", "cx", "od", "h", "hp") if o in x]}
+    return {k: x[k] for k in CAMPOS + [o for o in ("t", "u", "cx", "od", "h", "hp", "sg") if o in x]}
 
 
 def aplicar(caminho, hoje):
