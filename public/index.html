@@ -915,15 +915,24 @@ function unlockBody() {
   window.scrollTo(0, lockedScrollY);
 }
 let sheetBack = null; // ficha do show para onde voltar ao fechar uma janelinha aberta a partir dela
+let sheetHist = false; // a ficha aberta tem uma entrada própria no histórico (botão voltar fecha a ficha, não sai do app)
 function openSheet(html) {
   sheetBack = null;
   lastFocus = document.activeElement;
-  const sh = $("#sheet"); sh.innerHTML = `<div class="grab" aria-hidden="true"></div>` + html; sh.scrollTop = 0;
+  const sh = $("#sheet");
+  if (!sh.classList.contains("on")) { try { history.pushState({ ppvSheet: 1 }, "", location.href); sheetHist = true; } catch (e) {} }
+  sh.innerHTML = `<div class="grab" aria-hidden="true"></div>` + html; sh.scrollTop = 0;
   sh.classList.add("on"); $("#scrim").classList.add("on"); lockBody();
   setTimeout(() => sh.focus(), 30);
 }
-function closeSheet() { if (sheetBack) { const id = sheetBack; sheetBack = null; return openShow(id); } $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); unlockBody(); if (lastFocus) lastFocus.focus(); }
-$("#scrim").addEventListener("click", closeSheet);
+function closeSheet(fromPop) {
+  if (sheetBack) { const id = sheetBack; sheetBack = null; return openShow(id); }
+  if (!fromPop && sheetHist) { history.back(); return; } // o popstate fecha de fato, mantendo o histórico coerente
+  sheetHist = false;
+  $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); unlockBody(); if (lastFocus) lastFocus.focus();
+}
+window.addEventListener("popstate", () => { if ($("#sheet").classList.contains("on")) closeSheet(true); });
+$("#scrim").addEventListener("click", () => closeSheet());
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#sheet").classList.contains("on")) closeSheet(); });
 const head = t => `<div class="sh-head"><h2 id="sheet-title">${t}</h2><button class="close" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></div>`;
 
