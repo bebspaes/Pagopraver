@@ -144,6 +144,8 @@ main{max-width:760px;margin:0 auto;padding:0 16px}
 .ticket .stub b{display:block;font-size:1.6rem;font-stretch:118%;font-weight:900;color:var(--y);line-height:1}
 .hrow{display:grid;grid-auto-flow:column;grid-auto-columns:158px;gap:12px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scroll-snap-type:x proximity;touch-action:pan-x pan-y;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .sale-rail>*,.hrow>*{touch-action:pan-x pan-y}
+/* listas que rolam de lado não podem rolar na vertical: senão o arraste para cima/baixo fica preso nelas (o cartão "estica" e a página não anda) */
+.sale-rail,.hrow,.chips,.filters,.prods,.subg,.gen-subs{overflow-y:hidden!important;overscroll-behavior-y:auto}
 .big-row{grid-auto-columns:196px}
 .big-row .mini .art{aspect-ratio:4/5}
 .big-row .mini b{font-size:1.05rem}
