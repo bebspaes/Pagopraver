@@ -53,7 +53,7 @@ LOCAL = {"estadio", "arena", "casa_de_show", "festival", "outro"}
 TERMOMETRO = {"quente", "morno", "frio"}
 OPCIONAIS = {"t", "u", "cx", "od", "h", "hp", "sg"}
 # Subgêneros (campo sg), obrigatórios só para shows de Rock, Metal e Indie, que no app formam o grupo Rock
-SUBGENEROS = ["Clássico e hard rock", "Heavy metal", "Thrash e extremo", "Metalcore e nu metal", "Punk e hardcore", "Alternativo", "Grunge", "Stoner e psicodelia", "Indie", "Pós-punk e gótico"]
+SUBGENEROS = ["Clássico e hard rock", "Progressivo", "Heavy metal", "Thrash e extremo", "Metalcore e nu metal", "Punk e hardcore", "Alternativo", "Grunge", "Stoner e psicodelia", "Indie", "Pós-punk e gótico"]
 CANCEL = {"cancelado", "adiado"}
 GENEROS = {"Rock", "Metal", "Pop", "Latino", "Eletrônica", "Hip hop", "R&B/Soul", "Indie", "Folk", "K-pop", "Clássico", "Jazz/World", "Reggae", "Variados"}
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
